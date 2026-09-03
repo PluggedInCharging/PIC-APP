@@ -40,6 +40,9 @@ export function rowToStation(row) {
     availableBatteries: row.available_batteries,
     emptySlots: row.empty_slots,
     lastUpdated: row.last_updated,
+    // created_at arrives once supabase/station-created-at.sql has run;
+    // before that, last_updated is the best stand-in.
+    createdAt: row.created_at ?? row.last_updated,
   };
 }
 

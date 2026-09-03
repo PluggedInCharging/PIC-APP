@@ -39,7 +39,7 @@ The Supabase anon key is safe to expose in the client — data is protected by R
 1. Create a project at [supabase.com](https://supabase.com).
 2. Open the SQL Editor and run [`supabase/schema.sql`](supabase/schema.sql). It creates the `stations` and `support_tickets` tables, RLS policies, realtime, and seeds the current stations.
 3. Copy the Project URL + anon key into `.env` (local) and into the GitHub repo secrets (for deploys).
-4. Also run [`supabase/station-requests.sql`](supabase/station-requests.sql), [`supabase/push-subscriptions.sql`](supabase/push-subscriptions.sql) and [`supabase/station-coordinate-guard.sql`](supabase/station-coordinate-guard.sql). The last one rejects coordinates with a wrong sign or swapped lat/lng at the database level and keeps a `station_location_history` log of every move.
+4. Also run [`supabase/station-requests.sql`](supabase/station-requests.sql), [`supabase/push-subscriptions.sql`](supabase/push-subscriptions.sql) [`supabase/station-created-at.sql`](supabase/station-created-at.sql) and [`supabase/station-coordinate-guard.sql`](supabase/station-coordinate-guard.sql). The last one rejects coordinates with a wrong sign or swapped lat/lng at the database level and keeps a `station_location_history` log of every move.
 
 ## Map behaviour
 

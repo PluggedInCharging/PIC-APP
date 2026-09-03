@@ -225,13 +225,24 @@ function AdminPopup({ station, onEdit, onMove }) {
   );
 }
 
-function StationMarker({ station, position, selected, onSelect, admin }) {
+// ---- Draw order -------------------------------------------------------
+// Leaflet stacks markers by screen y (southern pins on top). We override
+// that so the newest P.I.C. Point wins when two pins overlap. Offsets are
+// multiples of Z_STEP, which is larger than any screen height, so age
+// always beats latitude. Badges, the selected pin and the moving pin sit
+// above everything.
+const Z_STEP = 10000;
+const Z_SELECTED = 5_000_000;
+const Z_BADGE = 6_000_000;
+const Z_MOVING = 7_000_000;
+
+function StationMarker({ station, position, selected, onSelect, admin, rank = 0 }) {
   const locked = Boolean(admin?.movingId);
   return (
     <Marker
       position={position}
       icon={makeIcon(selected)}
-      zIndexOffset={selected ? 500 : 0}
+      zIndexOffset={selected ? Z_SELECTED : rank * Z_STEP}
       bubblingMouseEvents={false}
       eventHandlers={{
         click: () => {
@@ -292,6 +303,14 @@ function StationLayer({ stations, selectedId, onSelectStation, admin }) {
     () => buildClusters(clusterable, map, zoom),
     [clusterable, map, zoom],
   );
+
+  // Newest station gets the highest rank (drawn on top).
+  const rank = useMemo(() => {
+    const byAge = [...stations].sort(
+      (a, b) => new Date(a.createdAt ?? 0) - new Date(b.createdAt ?? 0),
+    );
+    return new Map(byAge.map((s, i) => [s.id, i]));
+  }, [stations]);
 
   // Once the reveal zoom is reached, open every cluster made only of the
   // tapped badge's members — so all of them are visible in one step.
@@ -357,6 +376,7 @@ function StationLayer({ stations, selectedId, onSelectStation, admin }) {
               selected={s.id === selectedId}
               onSelect={onSelectStation}
               admin={admin}
+              rank={rank.get(s.id)}
             />
           );
         }
@@ -377,7 +397,7 @@ function StationLayer({ stations, selectedId, onSelectStation, admin }) {
                 selected: containsSelected && !open,
                 open,
               })}
-              zIndexOffset={open ? -100 : 300}
+              zIndexOffset={open ? -100 : Z_BADGE}
               bubblingMouseEvents={false}
               eventHandlers={{ click: () => handleClusterClick(cluster) }}
             />
@@ -400,6 +420,7 @@ function StationLayer({ stations, selectedId, onSelectStation, admin }) {
                     selected={s.id === selectedId}
                     onSelect={onSelectStation}
                     admin={admin}
+                    rank={rank.get(s.id)}
                   />
                 </Fragment>
               ))}
@@ -424,7 +445,7 @@ function MovingMarker({ position, onDragEnd }) {
       draggable
       position={position}
       icon={movingIcon}
-      zIndexOffset={1000}
+      zIndexOffset={Z_MOVING}
       bubblingMouseEvents={false}
       eventHandlers={{
         dragend() {
