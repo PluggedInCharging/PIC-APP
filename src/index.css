@@ -71,3 +71,72 @@ body {
 .animate-fade-in {
   animation: fade-in 0.2s ease-out;
 }
+
+/* ------------------------------------------------------------------ */
+/* Map: cluster badges, moving pin, admin popup                        */
+/* ------------------------------------------------------------------ */
+.pic-cluster {
+  background: none;
+  border: 0;
+}
+.pic-cluster-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--color-brand-green);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+  border: 3px solid #fff;
+  box-shadow:
+    0 0 0 5px rgba(43, 165, 36, 0.28),
+    0 3px 8px rgba(19, 41, 75, 0.35);
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    opacity 0.15s ease;
+}
+.pic-cluster-inner:active {
+  transform: scale(0.94);
+}
+.pic-cluster-inner.is-selected {
+  background: var(--color-navy);
+  box-shadow:
+    0 0 0 5px rgba(19, 41, 75, 0.25),
+    0 3px 8px rgba(19, 41, 75, 0.35);
+}
+.pic-cluster-inner.is-open {
+  opacity: 0.45;
+}
+
+@keyframes pic-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.pic-pin-moving {
+  filter: drop-shadow(0 4px 6px rgba(19, 41, 75, 0.45));
+  animation: pic-bob 1s ease-in-out infinite;
+  cursor: grab;
+}
+.leaflet-marker-draggable .pic-pin-moving:active {
+  cursor: grabbing;
+  animation: none;
+}
+
+.pic-admin-popup .leaflet-popup-content-wrapper {
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+}
+.pic-admin-popup .leaflet-popup-content {
+  margin: 12px 14px;
+  line-height: 1.35;
+}

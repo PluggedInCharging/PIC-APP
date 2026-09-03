@@ -6,11 +6,11 @@ export default function Header({ isLive, onAdmin }) {
     <header className="safe-top absolute top-0 left-0 right-0 z-20 px-4 pt-3">
       <div className="mx-auto flex max-w-md items-center justify-between rounded-2xl bg-white/90 px-4 py-2.5 shadow-[var(--shadow-card)] backdrop-blur">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-white ring-1 ring-slate-100">
+          <div className="h-9 w-9 shrink-0 overflow-hidden rounded-xl ring-1 ring-black/10">
             <img
               src={`${import.meta.env.BASE_URL}logo-mark.svg`}
               alt="Plugged In Charging"
-              className="h-full w-full object-contain p-0.5"
+              className="h-full w-full object-cover"
             />
           </div>
           <div className="leading-tight">

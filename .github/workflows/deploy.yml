@@ -1,9 +1,10 @@
 name: Deploy to GitHub Pages
 
+# Hosting moved to Netlify — this workflow no longer runs on push (it was
+# blocked by the account's Actions runner throttle). Left here, manual-only,
+# in case GitHub Pages is ever used again.
 on:
-  push:
-    branches: [main]
-  workflow_dispatch: # allows manual runs from the Actions tab
+  workflow_dispatch: # manual runs only
 
 # Permissions the deploy needs.
 permissions:
@@ -20,11 +21,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - run: npm ci

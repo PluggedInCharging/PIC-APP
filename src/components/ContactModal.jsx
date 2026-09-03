@@ -2,7 +2,7 @@ import { APP_CONFIG } from "../config";
 
 // Contact Us overlay: three native-action buttons — Email (mailto),
 // Phone (tel), and Facebook (opens the page). No form / backend.
-export default function ContactModal({ open, onClose }) {
+export default function ContactModal({ open, onClose, onRequest }) {
   if (!open) return null;
   const { contact } = APP_CONFIG;
   const telHref = `tel:+1${contact.phone.replace(/[^\d]/g, "")}`;
@@ -34,6 +34,27 @@ export default function ContactModal({ open, onClose }) {
           </p>
 
           <div className="space-y-3">
+            <button
+              onClick={() => {
+                onClose();
+                onRequest?.();
+              }}
+              className="flex w-full items-center gap-3 rounded-2xl border border-brand-green/30 bg-brand-green-light p-3.5 text-left transition active:scale-[0.98]"
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-green text-white">
+                <PinPlusIcon className="h-5 w-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold text-navy">
+                  Request a Station
+                </span>
+                <span className="block truncate text-xs text-navy-400">
+                  Want one at your venue? Let us know
+                </span>
+              </span>
+              <ChevronIcon className="h-5 w-5 shrink-0 text-brand-green-dark/40" />
+            </button>
+
             <ContactButton
               href={telHref}
               label="Call Us"
@@ -47,6 +68,14 @@ export default function ContactModal({ open, onClose }) {
               value={contact.email}
               iconBg="bg-navy/10"
               icon={<MailIcon className="h-5 w-5 text-navy" />}
+            />
+            <ContactButton
+              href="https://pluggedincharging.net"
+              external
+              label="Website"
+              value="pluggedincharging.net"
+              iconBg="bg-brand-green-light"
+              icon={<GlobeIcon className="h-5 w-5 text-brand-green-dark" />}
             />
             <ContactButton
               href={contact.facebook}
@@ -101,10 +130,26 @@ function MailIcon({ className }) {
     </svg>
   );
 }
+function GlobeIcon({ className }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
+    </svg>
+  );
+}
 function FacebookIcon({ className }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="currentColor">
       <path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.2c-1.2 0-1.6.75-1.6 1.5V12h2.7l-.43 2.9h-2.3v7A10 10 0 0 0 22 12z" />
+    </svg>
+  );
+}
+function PinPlusIcon({ className }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z" />
+      <path d="M12 8v5M9.5 10.5h5" />
     </svg>
   );
 }

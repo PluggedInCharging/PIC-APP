@@ -3,10 +3,10 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 
-// GitHub Pages project site is served from a subpath: /<repo>/.
-// Keep this in sync with the repo name (it survives an ownership transfer).
-// If you later add a custom domain (served at root), set this back to "/".
-const PROD_BASE = "/PIC-APP/";
+// Netlify serves from the domain root, so the base is "/".
+// (For a GitHub Pages project site served from /<repo>/, this would be
+// "/PIC-APP/" instead.)
+const PROD_BASE = "/";
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -21,7 +21,15 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       VitePWA({
         registerType: "autoUpdate",
+        // Custom service worker (src/sw.js) so we can handle Web Push +
+        // notification clicks, while still precaching the app shell.
+        strategies: "injectManifest",
+        srcDir: "src",
+        filename: "sw.js",
         includeAssets: ["apple-touch-icon.png", "logo-mark.svg"],
+        injectManifest: {
+          globPatterns: ["**/*.{js,css,html,svg,png,jpg,ico}"],
+        },
         manifest: {
           name: "Plugged In Charging",
           short_name: "PIC",
@@ -43,10 +51,6 @@ export default defineConfig(({ mode }) => {
               purpose: "maskable",
             },
           ],
-        },
-        workbox: {
-          globPatterns: ["**/*.{js,css,html,svg,png,jpg,ico}"],
-          navigateFallback: base,
         },
       }),
     ],

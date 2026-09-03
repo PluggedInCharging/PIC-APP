@@ -6,9 +6,12 @@ import MapView from "../components/MapView";
 import StationSheet from "../components/StationSheet";
 import ContactModal from "../components/ContactModal";
 import AdminLoginModal from "../components/AdminLoginModal";
+import RequestStationModal from "../components/RequestStationModal";
 import InstallPrompt from "../components/InstallPrompt";
 import { useStations } from "../hooks/useStations";
 import { useGeolocation } from "../hooks/useGeolocation";
+import { useAuth } from "../hooks/useAuth";
+import { useRequests } from "../hooks/useRequests";
 import { isSupabaseConfigured } from "../supabase/client";
 
 // Primary screen: full-bleed map with floating header/nav and overlays.
@@ -16,10 +19,15 @@ export default function MapPage() {
   const { stations, loading, isLive } = useStations();
   const { position, status, locate } = useGeolocation();
 
+  // Admin-only: when signed in, overlay purple pins for requested locations.
+  const { session } = useAuth();
+  const { requests } = useRequests(!!session);
+
   const navigate = useNavigate();
   const [selected, setSelected] = useState(null);
   const [contactOpen, setContactOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [requestOpen, setRequestOpen] = useState(false);
 
   // Supabase configured -> open the login dialog; demo -> go to /admin passcode.
   const handleAdmin = () =>
@@ -32,6 +40,7 @@ export default function MapPage() {
         selectedId={selected?.id}
         onSelectStation={setSelected}
         userPosition={position}
+        requests={session ? requests : []}
       />
 
       <Header isLive={isLive} onAdmin={handleAdmin} />
@@ -47,13 +56,22 @@ export default function MapPage() {
       <BottomNav
         onLocate={locate}
         onContact={() => setContactOpen(true)}
+        onRequest={() => setRequestOpen(true)}
         locating={status === "locating"}
       />
 
       <InstallPrompt />
 
       <StationSheet station={selected} onClose={() => setSelected(null)} />
-      <ContactModal open={contactOpen} onClose={() => setContactOpen(false)} />
+      <ContactModal
+        open={contactOpen}
+        onClose={() => setContactOpen(false)}
+        onRequest={() => setRequestOpen(true)}
+      />
+      <RequestStationModal
+        open={requestOpen}
+        onClose={() => setRequestOpen(false)}
+      />
       <AdminLoginModal open={adminOpen} onClose={() => setAdminOpen(false)} />
     </div>
   );

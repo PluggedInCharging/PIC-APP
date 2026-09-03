@@ -17,6 +17,7 @@ The app runs on **mock data** until Supabase is configured, so you can develop w
 ```bash
 npm install
 npm run dev      # http://localhost:5173  (admin at /admin, passcode: changeme)
+npm run dev:demo # http://localhost:5174  mock data even if .env is filled in
 npm run build    # production build -> dist/
 npm run preview  # preview the production build
 ```
@@ -38,6 +39,13 @@ The Supabase anon key is safe to expose in the client — data is protected by R
 1. Create a project at [supabase.com](https://supabase.com).
 2. Open the SQL Editor and run [`supabase/schema.sql`](supabase/schema.sql). It creates the `stations` and `support_tickets` tables, RLS policies, realtime, and seeds the current stations.
 3. Copy the Project URL + anon key into `.env` (local) and into the GitHub repo secrets (for deploys).
+4. Also run [`supabase/station-requests.sql`](supabase/station-requests.sql), [`supabase/push-subscriptions.sql`](supabase/push-subscriptions.sql) and [`supabase/station-coordinate-guard.sql`](supabase/station-coordinate-guard.sql). The last one rejects coordinates with a wrong sign or swapped lat/lng at the database level and keeps a `station_location_history` log of every move.
+
+## Map behaviour
+
+- Pins that would overlap at the current zoom merge into a green count badge. Tapping it zooms in until they separate; pins in the same building fan out instead.
+- Admin **Map** tab: tap a pin for **Edit** (opens its form on the Points tab) or **Move** (drag the amber pin or tap the map, then Save / Cancel).
+- Coordinates typed into the admin forms are checked by `src/lib/geo.js` against `APP_CONFIG.serviceArea`; a missing minus sign or swapped fields gets a one-tap fix.
 
 ## Deployment (GitHub Pages)
 
