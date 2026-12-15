@@ -21,17 +21,17 @@ export function getReturnStatus(emptySlots) {
 export const STATUS_STYLES = {
   good: {
     dot: "bg-brand-green",
-    text: "text-brand-green-dark",
-    chip: "bg-brand-green-light text-brand-green-dark",
+    text: "text-brand-green",
+    chip: "bg-brand-green/15 text-brand-green",
   },
   low: {
-    dot: "bg-amber",
-    text: "text-amber-dark",
-    chip: "bg-amber/15 text-amber-dark",
+    dot: "bg-warning",
+    text: "text-warning",
+    chip: "bg-warning/15 text-warning",
   },
   empty: {
-    dot: "bg-slate-400",
-    text: "text-slate-500",
-    chip: "bg-slate-100 text-slate-500",
+    dot: "bg-muted",
+    text: "text-muted",
+    chip: "bg-raised text-muted",
   },
 };

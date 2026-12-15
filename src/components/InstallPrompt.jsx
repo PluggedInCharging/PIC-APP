@@ -33,9 +33,9 @@ export default function InstallPrompt() {
 
   return (
     <div className="absolute bottom-28 left-0 right-0 z-30 px-4">
-      <div className="mx-auto max-w-md rounded-2xl bg-navy p-3 shadow-lg">
+      <div className="mx-auto max-w-md rounded-2xl bg-raised p-3 shadow-lg">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-surface">
             <img
               src={`${import.meta.env.BASE_URL}logo-mark.svg`}
               alt=""
@@ -52,7 +52,7 @@ export default function InstallPrompt() {
           </div>
           <button
             onClick={handleInstall}
-            className="shrink-0 rounded-xl bg-brand-green px-3.5 py-2 text-sm font-semibold text-white transition active:scale-95"
+            className="shrink-0 rounded-xl bg-brand-green px-3.5 py-2 text-sm font-semibold text-ground transition active:scale-95"
           >
             {isIOS ? "How to" : "Install"}
           </button>

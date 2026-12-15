@@ -46,7 +46,7 @@ export default function AdminPage() {
   if (isSupabaseConfigured) {
     if (loading) {
       return (
-        <div className="flex h-[100dvh] items-center justify-center bg-[#f4f6fb] text-sm text-navy-400">
+        <div className="flex h-[100dvh] items-center justify-center bg-ground text-sm text-muted">
           Loading…
         </div>
       );
@@ -91,13 +91,13 @@ function LoginGate({ signIn }) {
   }
 
   return (
-    <div className="flex h-[100dvh] items-center justify-center bg-[#f4f6fb] px-6">
+    <div className="flex h-[100dvh] items-center justify-center bg-ground px-6">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-[var(--shadow-card)]"
+        className="w-full max-w-sm rounded-3xl bg-surface p-6 shadow-[var(--shadow-card)]"
       >
-        <h1 className="text-xl font-bold text-navy">Admin sign in</h1>
-        <p className="mt-1 text-sm text-navy-400">
+        <h1 className="text-xl font-bold text-ink">Admin sign in</h1>
+        <p className="mt-1 text-sm text-muted">
           Sign in to manage P.I.C. Points.
         </p>
         <input
@@ -106,7 +106,7 @@ function LoginGate({ signIn }) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Email"
-          className="mt-4 w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm outline-none focus:border-brand-green"
+          className="mt-4 w-full rounded-xl border border-line px-3.5 py-3 text-sm outline-none focus:border-brand-green"
         />
         <input
           type="password"
@@ -114,20 +114,20 @@ function LoginGate({ signIn }) {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Password"
-          className="mt-2.5 w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm outline-none focus:border-brand-green"
+          className="mt-2.5 w-full rounded-xl border border-line px-3.5 py-3 text-sm outline-none focus:border-brand-green"
         />
         {error && (
-          <p className="mt-2 text-sm font-medium text-red-600">{error}</p>
+          <p className="mt-2 text-sm font-medium text-critical">{error}</p>
         )}
         <button
           disabled={submitting}
-          className="mt-3 w-full rounded-2xl bg-navy py-3 text-sm font-semibold text-white disabled:opacity-60"
+          className="mt-3 w-full rounded-2xl bg-raised py-3 text-sm font-semibold text-white disabled:opacity-60"
         >
           {submitting ? "Signing in…" : "Sign in"}
         </button>
         <Link
           to="/"
-          className="mt-4 block text-center text-sm font-medium text-navy-400"
+          className="mt-4 block text-center text-sm font-medium text-muted"
         >
           ← Back to map
         </Link>
@@ -138,13 +138,13 @@ function LoginGate({ signIn }) {
 
 function PasscodeGate({ pass, setPass, onSubmit }) {
   return (
-    <div className="flex h-[100dvh] items-center justify-center bg-[#f4f6fb] px-6">
+    <div className="flex h-[100dvh] items-center justify-center bg-ground px-6">
       <form
         onSubmit={onSubmit}
-        className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-[var(--shadow-card)]"
+        className="w-full max-w-sm rounded-3xl bg-surface p-6 shadow-[var(--shadow-card)]"
       >
-        <h1 className="text-xl font-bold text-navy">Admin access</h1>
-        <p className="mt-1 text-sm text-navy-400">
+        <h1 className="text-xl font-bold text-ink">Admin access</h1>
+        <p className="mt-1 text-sm text-muted">
           Enter the passcode to manage P.I.C. Points.
         </p>
         <input
@@ -152,14 +152,14 @@ function PasscodeGate({ pass, setPass, onSubmit }) {
           value={pass}
           onChange={(e) => setPass(e.target.value)}
           placeholder="Passcode"
-          className="mt-4 w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm outline-none focus:border-brand-green"
+          className="mt-4 w-full rounded-xl border border-line px-3.5 py-3 text-sm outline-none focus:border-brand-green"
         />
-        <button className="mt-3 w-full rounded-2xl bg-navy py-3 text-sm font-semibold text-white">
+        <button className="mt-3 w-full rounded-2xl bg-raised py-3 text-sm font-semibold text-white">
           Unlock
         </button>
         <Link
           to="/"
-          className="mt-4 block text-center text-sm font-medium text-navy-400"
+          className="mt-4 block text-center text-sm font-medium text-muted"
         >
           ← Back to map
         </Link>
@@ -234,8 +234,8 @@ function Dashboard({ adminEmail, onSignOut }) {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[#f4f6fb] pb-12">
-      <header className="safe-top bg-navy px-5 py-4 text-white">
+    <div className="min-h-[100dvh] bg-ground pb-12">
+      <header className="safe-top bg-raised px-5 py-4 text-white">
         <div className="flex items-center justify-between">
           <h1 className="text-lg font-bold">P.I.C. Point Admin</h1>
           <Link to="/" className="text-sm font-medium text-white/80">
@@ -267,7 +267,7 @@ function Dashboard({ adminEmail, onSignOut }) {
           <TabPill active={tab === "requests"} onClick={() => setTab("requests")}>
             Requests
             {newCount > 0 && (
-              <span className="ml-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-green px-1.5 text-[11px] font-bold text-white">
+              <span className="ml-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-green px-1.5 text-[11px] font-bold text-ground">
                 {newCount}
               </span>
             )}
@@ -279,7 +279,7 @@ function Dashboard({ adminEmail, onSignOut }) {
         {tab === "points" && (
           <>
             {!isSupabaseConfigured && (
-              <p className="mt-4 rounded-xl bg-amber/15 px-4 py-3 text-sm text-amber-dark">
+              <p className="mt-4 rounded-xl bg-warning/15 px-4 py-3 text-sm text-warning">
                 Demo mode — Supabase isn't configured, so changes aren't saved.
                 P.I.C. Points below are mock data.
               </p>
@@ -287,9 +287,9 @@ function Dashboard({ adminEmail, onSignOut }) {
 
             <form
               onSubmit={handleAdd}
-              className="mt-4 space-y-2.5 rounded-2xl bg-white p-4 shadow-[var(--shadow-card)]"
+              className="mt-4 space-y-2.5 rounded-2xl bg-surface p-4 shadow-[var(--shadow-card)]"
             >
-              <h2 className="font-semibold text-navy">Add a P.I.C. Point</h2>
+              <h2 className="font-semibold text-ink">Add a P.I.C. Point</h2>
               <Field label="Venue name" value={form.name} onChange={update("name")} />
               <Field label="Address" value={form.address} onChange={update("address")} />
               <CoordFields
@@ -312,14 +312,14 @@ function Dashboard({ adminEmail, onSignOut }) {
               <Field label="Battery Capacity" value={form.totalSlots} onChange={update("totalSlots")} inputMode="numeric" />
               <button
                 disabled={saving}
-                className="w-full rounded-xl bg-brand-green py-3 text-sm font-semibold text-white disabled:opacity-60"
+                className="w-full rounded-xl bg-brand-green py-3 text-sm font-semibold text-ground disabled:opacity-60"
               >
                 {saving ? "Saving…" : "Add P.I.C. Point"}
               </button>
-              {notice && <p className="text-center text-xs text-navy-400">{notice}</p>}
+              {notice && <p className="text-center text-xs text-muted">{notice}</p>}
             </form>
 
-            <h2 className="mt-6 mb-2 font-semibold text-navy">
+            <h2 className="mt-6 mb-2 font-semibold text-ink">
               P.I.C. Points ({stations.length})
             </h2>
             <ul className="space-y-2">
@@ -427,7 +427,7 @@ function AdminMap({ stations, onEdit }) {
     : 0;
 
   return (
-    <div className="mt-4 overflow-hidden rounded-2xl bg-white shadow-[var(--shadow-card)]">
+    <div className="mt-4 overflow-hidden rounded-2xl bg-surface shadow-[var(--shadow-card)]">
       <div className="relative h-[60dvh] min-h-[360px]">
         <MapView
           stations={stations}
@@ -445,31 +445,31 @@ function AdminMap({ stations, onEdit }) {
         />
 
         {moving && (
-          <div className="absolute left-3 right-3 top-3 z-20 rounded-2xl bg-white/95 p-3 shadow-[var(--shadow-card)] backdrop-blur">
-            <p className="text-sm font-semibold text-navy">
+          <div className="absolute left-3 right-3 top-3 z-20 rounded-2xl bg-surface/95 p-3 shadow-[var(--shadow-card)] backdrop-blur">
+            <p className="text-sm font-semibold text-ink">
               Moving: {moving.station.name}
             </p>
-            <p className="mt-0.5 text-xs text-navy-400">
+            <p className="mt-0.5 text-xs text-muted">
               Drag the amber pin (or tap the map) to the new spot.
               {movedBy >= 1 && (
                 <>
                   {" "}
-                  Moved <strong className="text-navy">{formatDistance(movedBy)}</strong>.
+                  Moved <strong className="text-ink">{formatDistance(movedBy)}</strong>.
                 </>
               )}
             </p>
-            <p className="mt-0.5 font-mono text-[11px] text-navy-400">
+            <p className="mt-0.5 font-mono text-[11px] text-muted">
               {moving.pos[0].toFixed(6)}, {moving.pos[1].toFixed(6)}
             </p>
             {error && (
-              <p className="mt-1 text-xs font-medium text-red-600">{error}</p>
+              <p className="mt-1 text-xs font-medium text-critical">{error}</p>
             )}
             <div className="mt-2 flex gap-2">
               <button
                 type="button"
                 onClick={saveMove}
                 disabled={saving}
-                className="flex-1 rounded-xl bg-brand-green py-2 text-sm font-semibold text-white disabled:opacity-60"
+                className="flex-1 rounded-xl bg-brand-green py-2 text-sm font-semibold text-ground disabled:opacity-60"
               >
                 {saving ? "Saving…" : "Save location"}
               </button>
@@ -477,7 +477,7 @@ function AdminMap({ stations, onEdit }) {
                 type="button"
                 onClick={cancelMove}
                 disabled={saving}
-                className="rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-navy-400"
+                className="rounded-xl bg-raised px-4 py-2 text-sm font-semibold text-muted"
               >
                 Cancel
               </button>
@@ -486,13 +486,13 @@ function AdminMap({ stations, onEdit }) {
         )}
       </div>
 
-      <div className="px-4 py-3 text-xs text-navy-400">
+      <div className="px-4 py-3 text-xs text-muted">
         {notice ? (
-          <p className="font-medium text-brand-green-dark">{notice}</p>
+          <p className="font-medium text-brand-green">{notice}</p>
         ) : (
           <p>
-            Tap a pin to <strong className="text-navy">Edit</strong> its details or{" "}
-            <strong className="text-navy">Move</strong> it. A numbered circle means
+            Tap a pin to <strong className="text-ink">Edit</strong> its details or{" "}
+            <strong className="text-ink">Move</strong> it. A numbered circle means
             several points are close together — tap it to zoom in.
           </p>
         )}
@@ -534,7 +534,7 @@ function PushToggle() {
 
   if (status === "unsupported") {
     return (
-      <div className="mt-3 rounded-xl bg-amber/15 px-4 py-2.5 text-xs text-amber-dark">
+      <div className="mt-3 rounded-xl bg-warning/15 px-4 py-2.5 text-xs text-warning">
         Alerts aren't supported on this browser. On iPhone, install the app to
         your Home Screen first, then enable them here.
       </div>
@@ -543,24 +543,24 @@ function PushToggle() {
 
   const enabled = status === "enabled";
   return (
-    <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 shadow-[var(--shadow-card)]">
+    <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3 shadow-[var(--shadow-card)]">
       <div className="min-w-0">
-        <p className="text-sm font-semibold text-navy">Alerts on this device</p>
-        <p className="text-xs text-navy-400">
+        <p className="text-sm font-semibold text-ink">Alerts on this device</p>
+        <p className="text-xs text-muted">
           {enabled
             ? "On — you'll get a push when a request comes in."
             : status === "denied"
               ? "Blocked. Allow notifications for this site in your browser settings."
               : "Get a push notification for new station requests."}
         </p>
-        {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+        {error && <p className="mt-1 text-xs text-critical">{error}</p>}
       </div>
       {status !== "denied" && (
         <button
           onClick={enabled ? disable : enable}
           disabled={status === "working"}
           className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold disabled:opacity-60 ${
-            enabled ? "bg-slate-100 text-navy-400" : "bg-brand-green text-white"
+            enabled ? "bg-raised text-muted" : "bg-brand-green text-ground"
           }`}
         >
           {status === "working" ? "…" : enabled ? "Turn off" : "Enable"}
@@ -576,8 +576,8 @@ function TabPill({ active, onClick, children }) {
       onClick={onClick}
       className={`flex flex-1 items-center justify-center rounded-xl py-2 text-sm font-semibold transition ${
         active
-          ? "bg-navy text-white"
-          : "bg-white text-navy-400 shadow-[var(--shadow-card)]"
+          ? "bg-raised text-white"
+          : "bg-surface text-muted shadow-[var(--shadow-card)]"
       }`}
     >
       {children}
@@ -635,11 +635,11 @@ function RequestsInbox({ requests, loading, markRead, toggleSaved, remove }) {
   }
 
   if (loading && requests.length === 0) {
-    return <p className="mt-6 text-center text-sm text-navy-400">Loading…</p>;
+    return <p className="mt-6 text-center text-sm text-muted">Loading…</p>;
   }
   if (requests.length === 0) {
     return (
-      <p className="mt-8 text-center text-sm text-navy-400">
+      <p className="mt-8 text-center text-sm text-muted">
         No station requests yet.
       </p>
     );
@@ -654,11 +654,11 @@ function RequestsInbox({ requests, loading, markRead, toggleSaved, remove }) {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search name, description, email, phone…"
-        className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-brand-green"
+        className="w-full rounded-xl border border-line px-3.5 py-2.5 text-sm outline-none focus:border-brand-green"
       />
 
       <div className="mt-3 flex items-center justify-between gap-2">
-        <label className="flex items-center gap-2 text-xs font-medium text-navy-400">
+        <label className="flex items-center gap-2 text-xs font-medium text-muted">
           <input
             type="checkbox"
             checked={allSelected}
@@ -670,14 +670,14 @@ function RequestsInbox({ requests, loading, markRead, toggleSaved, remove }) {
         <button
           onClick={handleExport}
           disabled={selCount === 0 || exporting}
-          className="rounded-xl bg-navy px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-40"
+          className="rounded-xl bg-raised px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-40"
         >
           {exporting ? "Exporting…" : `Export PDF${selCount ? ` (${selCount})` : ""}`}
         </button>
       </div>
 
       {filtered.length === 0 ? (
-        <p className="mt-8 text-center text-sm text-navy-400">No matches.</p>
+        <p className="mt-8 text-center text-sm text-muted">No matches.</p>
       ) : (
         <ul className="mt-3 space-y-2">
           {filtered.map((r) => (
@@ -715,7 +715,7 @@ function RequestCard({
 
   return (
     <li
-      className={`rounded-2xl bg-white p-4 shadow-[var(--shadow-card)] ${
+      className={`rounded-2xl bg-surface p-4 shadow-[var(--shadow-card)] ${
         selected ? "ring-2 ring-brand-green" : ""
       }`}
     >
@@ -732,14 +732,14 @@ function RequestCard({
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <p className="truncate font-semibold text-navy">{r.name}</p>
+                <p className="truncate font-semibold text-ink">{r.name}</p>
                 {isNew && (
-                  <span className="rounded-full bg-brand-green px-2 py-0.5 text-[10px] font-bold text-white">
+                  <span className="rounded-full bg-brand-green px-2 py-0.5 text-[10px] font-bold text-ground">
                     NEW
                   </span>
                 )}
               </div>
-              <p className="mt-0.5 text-[11px] text-navy-400">{date}</p>
+              <p className="mt-0.5 text-[11px] text-muted">{date}</p>
             </div>
             <button
               onClick={onToggleSaved}
@@ -751,18 +751,18 @@ function RequestCard({
           </div>
 
           {r.description && (
-            <p className="mt-2 text-sm text-navy-600">{r.description}</p>
+            <p className="mt-2 text-sm text-soft">{r.description}</p>
           )}
 
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-            <a href={`tel:${r.phone.replace(/[^\d+]/g, "")}`} className="font-medium text-brand-green-dark">
+            <a href={`tel:${r.phone.replace(/[^\d+]/g, "")}`} className="font-medium text-brand-green">
               {r.phone}
             </a>
-            <a href={`mailto:${r.email}`} className="font-medium text-brand-green-dark">
+            <a href={`mailto:${r.email}`} className="font-medium text-brand-green">
               {r.email}
             </a>
             {mapsUrl && (
-              <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-navy-400">
+              <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-muted">
                 View location →
               </a>
             )}
@@ -772,14 +772,14 @@ function RequestCard({
             {isNew && (
               <button
                 onClick={onRead}
-                className="flex-1 rounded-lg bg-slate-100 py-2 text-xs font-semibold text-navy"
+                className="flex-1 rounded-lg bg-raised py-2 text-xs font-semibold text-ink"
               >
                 Mark read
               </button>
             )}
             <button
               onClick={onDelete}
-              className="rounded-lg px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50"
+              className="rounded-lg px-3 py-2 text-xs font-semibold text-critical hover:bg-critical/10"
             >
               Delete
             </button>
@@ -893,7 +893,7 @@ function StationRow({ station, editing, onStartEdit, onStopEdit, onDelete }) {
 
   if (editing) {
     return (
-      <li ref={ref} className="space-y-2.5 rounded-2xl bg-white p-4 shadow-[var(--shadow-card)] ring-2 ring-brand-green/40">
+      <li ref={ref} className="space-y-2.5 rounded-2xl bg-surface p-4 shadow-[var(--shadow-card)] ring-2 ring-brand-green/40">
         <Field label="Venue name" value={form.name} onChange={update("name")} />
         <Field label="Address" value={form.address} onChange={update("address")} />
         <CoordFields
@@ -915,18 +915,18 @@ function StationRow({ station, editing, onStartEdit, onStopEdit, onDelete }) {
         <Field label="Hours" value={form.hours} onChange={update("hours")} />
         <Field label="Terminal / hardware ID" value={form.terminalId} onChange={update("terminalId")} />
         <Field label="Battery Capacity" value={form.totalSlots} onChange={update("totalSlots")} inputMode="numeric" />
-        {error && <p className="text-xs font-medium text-red-600">{error}</p>}
+        {error && <p className="text-xs font-medium text-critical">{error}</p>}
         <div className="flex gap-2">
           <button
             onClick={save}
             disabled={saving}
-            className="flex-1 rounded-xl bg-brand-green py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+            className="flex-1 rounded-xl bg-brand-green py-2.5 text-sm font-semibold text-ground disabled:opacity-60"
           >
             {saving ? "Saving…" : "Save"}
           </button>
           <button
             onClick={onStopEdit}
-            className="rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-semibold text-navy-400"
+            className="rounded-xl bg-raised px-4 py-2.5 text-sm font-semibold text-muted"
           >
             Cancel
           </button>
@@ -936,23 +936,23 @@ function StationRow({ station, editing, onStartEdit, onStopEdit, onDelete }) {
   }
 
   return (
-    <li ref={ref} className="flex items-center justify-between rounded-2xl bg-white p-4 shadow-[var(--shadow-card)]">
+    <li ref={ref} className="flex items-center justify-between rounded-2xl bg-surface p-4 shadow-[var(--shadow-card)]">
       <div className="min-w-0">
-        <p className="truncate font-semibold text-navy">{station.name}</p>
-        <p className="text-xs text-navy-400">
+        <p className="truncate font-semibold text-ink">{station.name}</p>
+        <p className="text-xs text-muted">
           Battery capacity {station.totalSlots ?? 0} · {station.terminalId}
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-1">
         <button
           onClick={onStartEdit}
-          className="rounded-lg px-3 py-1.5 text-xs font-semibold text-navy hover:bg-slate-100"
+          className="rounded-lg px-3 py-1.5 text-xs font-semibold text-ink hover:bg-raised"
         >
           Edit
         </button>
         <button
           onClick={() => onDelete(station.id)}
-          className="rounded-lg px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
+          className="rounded-lg px-3 py-1.5 text-xs font-semibold text-critical hover:bg-critical/10"
         >
           Delete
         </button>
@@ -989,7 +989,7 @@ function CoordFields({ form, setForm, check, onClearCheck }) {
         />
       </div>
       {check?.status === "error" && (
-        <div className="mt-1.5 rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700">
+        <div className="mt-1.5 rounded-xl bg-critical/10 px-3 py-2 text-xs text-critical">
           <p>{check.message}</p>
           {check.fix && (
             <button
@@ -1050,18 +1050,18 @@ function LocateButton({ onLocate, confirmReplace }) {
         type="button"
         onClick={locate}
         disabled={status === "locating"}
-        className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-navy/15 bg-navy/5 py-2 text-xs font-semibold text-navy transition active:scale-[0.99] disabled:opacity-60"
+        className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 py-2 text-xs font-semibold text-ink transition active:scale-[0.99] disabled:opacity-60"
       >
         <PinIcon />
         {status === "locating" ? "Getting location…" : "Use my current location"}
       </button>
       {status === "error" && (
-        <p className="mt-1 text-[11px] text-red-600">
+        <p className="mt-1 text-[11px] text-critical">
           Couldn't get location — allow location access, or enter it manually.
         </p>
       )}
       {accuracy != null && status !== "error" && (
-        <p className={`mt-1 text-[11px] ${poor ? "text-amber-dark" : "text-navy-400"}`}>
+        <p className={`mt-1 text-[11px] ${poor ? "text-warning" : "text-muted"}`}>
           Accurate to about {Math.round(accuracy)} m.
           {poor &&
             " That's a building or more — stand near a window or outside and try again, or place it with the Map tab."}
@@ -1083,13 +1083,13 @@ function PinIcon() {
 function Field({ label, value, onChange, invalid = false, ...rest }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-xs font-medium text-navy-400">{label}</span>
+      <span className="mb-1 block text-xs font-medium text-muted">{label}</span>
       <input
         value={value}
         onChange={onChange}
         autoComplete="off"
         className={`w-full rounded-xl border px-3 py-2.5 text-sm outline-none focus:border-brand-green ${
-          invalid ? "border-red-400 bg-red-50/40" : "border-slate-200"
+          invalid ? "border-critical bg-critical/5" : "border-line"
         }`}
         {...rest}
       />

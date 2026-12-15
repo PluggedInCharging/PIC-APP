@@ -35,8 +35,8 @@ export default defineConfig(({ mode }) => {
           short_name: "PIC",
           description:
             "Find nearby power-bank charging stations, check availability, and get directions.",
-          theme_color: "#13294B",
-          background_color: "#ffffff",
+          theme_color: "#050605",
+          background_color: "#050605",
           display: "standalone",
           orientation: "portrait",
           start_url: base,

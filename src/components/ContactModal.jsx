@@ -12,24 +12,24 @@ export default function ContactModal({ open, onClose, onRequest }) {
       <button
         onClick={onClose}
         aria-label="Close"
-        className="absolute inset-0 bg-navy/30"
+        className="absolute inset-0 bg-black/60"
       />
 
       <div className="safe-bottom relative w-full animate-sheet-up">
-        <div className="mx-auto max-w-md rounded-t-3xl bg-white px-5 pb-6 pt-3 shadow-[var(--shadow-sheet)]">
-          <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200" />
+        <div className="mx-auto max-w-md rounded-t-3xl bg-surface px-5 pb-6 pt-3 shadow-[var(--shadow-sheet)]">
+          <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line" />
 
           <div className="mb-1 flex items-center justify-between">
-            <h2 className="text-lg font-bold text-navy">Contact Us</h2>
+            <h2 className="text-lg font-bold text-ink">Contact Us</h2>
             <button
               onClick={onClose}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-navy-400"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-raised text-muted"
               aria-label="Close"
             >
               ✕
             </button>
           </div>
-          <p className="mb-4 text-sm text-navy-400">
+          <p className="mb-4 text-sm text-muted">
             Get in touch with Plugged In Charging.
           </p>
 
@@ -39,43 +39,43 @@ export default function ContactModal({ open, onClose, onRequest }) {
                 onClose();
                 onRequest?.();
               }}
-              className="flex w-full items-center gap-3 rounded-2xl border border-brand-green/30 bg-brand-green-light p-3.5 text-left transition active:scale-[0.98]"
+              className="flex w-full items-center gap-3 rounded-2xl border border-brand-green/30 bg-brand-green/15 p-3.5 text-left transition active:scale-[0.98]"
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-green text-white">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-green text-ground">
                 <PinPlusIcon className="h-5 w-5" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-navy">
+                <span className="block text-sm font-semibold text-ink">
                   Request a Station
                 </span>
-                <span className="block truncate text-xs text-navy-400">
+                <span className="block truncate text-xs text-muted">
                   Want one at your venue? Let us know
                 </span>
               </span>
-              <ChevronIcon className="h-5 w-5 shrink-0 text-brand-green-dark/40" />
+              <ChevronIcon className="h-5 w-5 shrink-0 text-brand-green/40" />
             </button>
 
             <ContactButton
               href={telHref}
               label="Call Us"
               value={contact.phone}
-              iconBg="bg-brand-green-light"
-              icon={<PhoneIcon className="h-5 w-5 text-brand-green-dark" />}
+              iconBg="bg-brand-green/15"
+              icon={<PhoneIcon className="h-5 w-5 text-brand-green" />}
             />
             <ContactButton
               href={`mailto:${contact.email}`}
               label="Email Us"
               value={contact.email}
-              iconBg="bg-navy/10"
-              icon={<MailIcon className="h-5 w-5 text-navy" />}
+              iconBg="bg-white/10"
+              icon={<MailIcon className="h-5 w-5 text-ink" />}
             />
             <ContactButton
               href="https://pluggedincharging.net"
               external
               label="Website"
               value="pluggedincharging.net"
-              iconBg="bg-brand-green-light"
-              icon={<GlobeIcon className="h-5 w-5 text-brand-green-dark" />}
+              iconBg="bg-brand-green/15"
+              icon={<GlobeIcon className="h-5 w-5 text-brand-green" />}
             />
             <ContactButton
               href={contact.facebook}
@@ -99,7 +99,7 @@ function ContactButton({ href, external, label, value, icon, iconBg }) {
       {...(external
         ? { target: "_blank", rel: "noopener noreferrer" }
         : {})}
-      className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-white p-3.5 shadow-[var(--shadow-card)] transition active:scale-[0.98]"
+      className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3.5 shadow-[var(--shadow-card)] transition active:scale-[0.98]"
     >
       <span
         className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconBg}`}
@@ -107,10 +107,10 @@ function ContactButton({ href, external, label, value, icon, iconBg }) {
         {icon}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold text-navy">{label}</span>
-        <span className="block truncate text-xs text-navy-400">{value}</span>
+        <span className="block text-sm font-semibold text-ink">{label}</span>
+        <span className="block truncate text-xs text-muted">{value}</span>
       </span>
-      <ChevronIcon className="h-5 w-5 shrink-0 text-slate-300" />
+      <ChevronIcon className="h-5 w-5 shrink-0 text-muted/60" />
     </a>
   );
 }

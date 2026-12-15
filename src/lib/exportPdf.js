@@ -27,7 +27,7 @@ export async function exportRequestsPdf(requests) {
   const textX = logo ? margin + 52 : margin;
   doc.setFont("helvetica", "bold");
   doc.setFontSize(18);
-  doc.setTextColor(19, 41, 75);
+  doc.setTextColor(5, 6, 5);
   doc.text("Plugged In Charging", textX, 52);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(11);
@@ -62,7 +62,7 @@ export async function exportRequestsPdf(requests) {
       overflow: "linebreak",
       textColor: [30, 41, 59],
     },
-    headStyles: { fillColor: [19, 41, 75], textColor: 255, fontStyle: "bold" },
+    headStyles: { fillColor: [5, 6, 5], textColor: 255, fontStyle: "bold" },
     alternateRowStyles: { fillColor: [244, 246, 251] },
     columnStyles: {
       0: { cellWidth: 92 },

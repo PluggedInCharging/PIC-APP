@@ -37,28 +37,28 @@ export default function AdminLoginModal({ open, onClose }) {
       <button
         onClick={onClose}
         aria-label="Close"
-        className="absolute inset-0 bg-navy/30"
+        className="absolute inset-0 bg-black/60"
       />
 
       <div className="safe-bottom relative w-full animate-sheet-up">
         <form
           onSubmit={handleSubmit}
-          className="mx-auto max-w-md rounded-t-3xl bg-white px-5 pb-6 pt-3 shadow-[var(--shadow-sheet)]"
+          className="mx-auto max-w-md rounded-t-3xl bg-surface px-5 pb-6 pt-3 shadow-[var(--shadow-sheet)]"
         >
-          <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200" />
+          <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line" />
 
           <div className="mb-1 flex items-center justify-between">
-            <h2 className="text-lg font-bold text-navy">Admin Sign In</h2>
+            <h2 className="text-lg font-bold text-ink">Admin Sign In</h2>
             <button
               type="button"
               onClick={onClose}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-navy-400"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-raised text-muted"
               aria-label="Close"
             >
               ✕
             </button>
           </div>
-          <p className="mb-4 text-sm text-navy-400">
+          <p className="mb-4 text-sm text-muted">
             Sign in to manage P.I.C. Points.
           </p>
 
@@ -70,7 +70,7 @@ export default function AdminLoginModal({ open, onClose }) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Email"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm outline-none focus:border-brand-green"
+              className="w-full rounded-xl border border-line px-3.5 py-3 text-sm outline-none focus:border-brand-green"
             />
             <input
               type="password"
@@ -78,17 +78,17 @@ export default function AdminLoginModal({ open, onClose }) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Password"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm outline-none focus:border-brand-green"
+              className="w-full rounded-xl border border-line px-3.5 py-3 text-sm outline-none focus:border-brand-green"
             />
           </div>
 
           {error && (
-            <p className="mt-2 text-sm font-medium text-red-600">{error}</p>
+            <p className="mt-2 text-sm font-medium text-critical">{error}</p>
           )}
 
           <button
             disabled={submitting}
-            className="mt-3 w-full rounded-2xl bg-navy py-3.5 text-base font-semibold text-white transition active:scale-[0.98] disabled:opacity-60"
+            className="mt-3 w-full rounded-2xl bg-raised py-3.5 text-base font-semibold text-white transition active:scale-[0.98] disabled:opacity-60"
           >
             {submitting ? "Signing in…" : "Sign in"}
           </button>

@@ -3,7 +3,7 @@
 export default function BottomNav({ onLocate, onContact, onRequest, locating }) {
   return (
     <nav className="safe-bottom pointer-events-none absolute bottom-0 left-0 right-0 z-20 px-4 pb-3">
-      <div className="pointer-events-auto mx-auto flex max-w-md items-center justify-around rounded-2xl bg-white/95 px-2 py-1.5 shadow-[var(--shadow-card)] backdrop-blur">
+      <div className="pointer-events-auto mx-auto flex max-w-md items-center justify-around rounded-2xl bg-surface/95 px-2 py-1.5 shadow-[var(--shadow-card)] backdrop-blur">
         <TabButton label="Request" onClick={onRequest}>
           <RequestIcon />
         </TabButton>
@@ -11,12 +11,12 @@ export default function BottomNav({ onLocate, onContact, onRequest, locating }) 
         <div className="mx-1 -mt-6 flex flex-col items-center">
           <button
             onClick={onLocate}
-            className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-green text-white shadow-lg shadow-brand-green/30 transition active:scale-95"
+            className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-green text-ground shadow-lg shadow-brand-green/20 transition active:scale-95"
             aria-label="Locate me — show P.I.C. Points near you"
           >
             {locating ? <Spinner /> : <LocateIcon />}
           </button>
-          <span className="mt-0.5 text-[11px] font-semibold text-brand-green-dark">
+          <span className="mt-0.5 text-[11px] font-semibold text-brand-green">
             {locating ? "Locating…" : "Near Me"}
           </span>
         </div>
@@ -33,7 +33,7 @@ function TabButton({ label, onClick, children }) {
   return (
     <button
       onClick={onClick}
-      className="flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold text-navy-400 transition"
+      className="flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold text-muted transition"
     >
       {children}
       {label}

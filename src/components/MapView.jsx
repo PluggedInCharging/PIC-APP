@@ -26,21 +26,23 @@ import { APP_CONFIG } from "../config";
 // count badge ("3"). Tapping it zooms in until they separate; if they
 // can't separate (same building) they fan out so each one is tappable.
 // ------------------------------------------------------------------
-function pinSvg(color) {
+function pinSvg(color, circle = "white", bolt = color) {
   return `
     <svg width="34" height="44" viewBox="0 0 34 44" xmlns="http://www.w3.org/2000/svg">
       <path d="M17 0C7.6 0 0 7.4 0 16.6 0 28 17 44 17 44s17-16 17-27.4C34 7.4 26.4 0 17 0z" fill="${color}"/>
-      <circle cx="17" cy="16" r="7" fill="white"/>
-      <path d="M18 9 12 18h4l-1 7 6-9h-4l1-7z" fill="${color}"/>
+      <circle cx="17" cy="16" r="7" fill="${circle}"/>
+      <path d="M18 9 12 18h4l-1 7 6-9h-4l1-7z" fill="${bolt}"/>
     </svg>`;
 }
 
-// All stations use the brand green pin (navy when selected).
+// Brand pins: black with a lime badge; lime with a black badge when selected.
 function makeIcon(selected) {
-  const color = selected ? "#13294b" : "#2ba524";
+  const pin = selected
+    ? pinSvg("#9ef01a", "#050605", "#9ef01a")
+    : pinSvg("#050605", "#9ef01a", "#050605");
   return L.divIcon({
     className: "pic-pin",
-    html: `<div style="transform:${selected ? "scale(1.15)" : "scale(1)"};transform-origin:bottom center;filter:drop-shadow(0 3px 4px rgba(19,41,75,.35))">${pinSvg(color)}</div>`,
+    html: `<div style="transform:${selected ? "scale(1.15)" : "scale(1)"};transform-origin:bottom center;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))">${pin}</div>`,
     iconSize: [34, 44],
     iconAnchor: [17, 44],
     popupAnchor: [0, -42],
@@ -50,7 +52,7 @@ function makeIcon(selected) {
 // Admin "Move" mode: the pin being repositioned is amber and bobs.
 const movingIcon = L.divIcon({
   className: "pic-pin",
-  html: `<div class="pic-pin-moving">${pinSvg("#f5b301")}</div>`,
+  html: `<div class="pic-pin-moving">${pinSvg("#ffc53d")}</div>`,
   iconSize: [34, 44],
   iconAnchor: [17, 44],
 });
@@ -76,16 +78,16 @@ function clusterIcon(count, { selected, open }) {
 // Requested locations (admin-only) use a purple pin.
 const requestIcon = L.divIcon({
   className: "pic-request-map-pin",
-  html: `<div style="filter:drop-shadow(0 3px 4px rgba(19,41,75,.35))">${pinSvg("#7c3aed")}</div>`,
+  html: `<div style="filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))">${pinSvg("#7c3aed")}</div>`,
   iconSize: [34, 44],
   iconAnchor: [17, 44],
 });
 
-// User location: navy dot with a soft ring.
+// User location: blue dot with a white ring.
 const userIcon = L.divIcon({
   className: "pic-user",
   html: `<div style="position:relative;width:18px;height:18px">
-      <span style="position:absolute;inset:0;border-radius:9999px;background:#13294b;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)"></span>
+      <span style="position:absolute;inset:0;border-radius:9999px;background:#5aaeff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)"></span>
     </div>`,
   iconSize: [18, 18],
   iconAnchor: [9, 9],
@@ -185,18 +187,18 @@ function AdminPopup({ station, onEdit, onMove }) {
   const c = station.coordinates;
   return (
     <div className="min-w-[200px]">
-      <p className="text-[10px] font-semibold uppercase tracking-wide text-brand-green-dark">
+      <p className="text-[10px] font-semibold uppercase tracking-wide text-brand-green">
         P.I.C. Point
       </p>
-      <p className="mt-0.5 text-sm font-bold leading-snug text-navy">
+      <p className="mt-0.5 text-sm font-bold leading-snug text-ink">
         {station.name}
       </p>
       {station.address && (
-        <p className="mt-0.5 text-xs leading-snug text-navy-400">
+        <p className="mt-0.5 text-xs leading-snug text-muted">
           {station.address}
         </p>
       )}
-      <p className="mt-1 font-mono text-[11px] text-navy-400">
+      <p className="mt-1 font-mono text-[11px] text-muted">
         {c.latitude.toFixed(5)}, {c.longitude.toFixed(5)}
       </p>
       <div className="mt-2.5 flex gap-2">
@@ -206,7 +208,7 @@ function AdminPopup({ station, onEdit, onMove }) {
             map.closePopup();
             onEdit(station);
           }}
-          className="flex-1 rounded-lg bg-navy py-2 text-xs font-semibold text-white"
+          className="flex-1 rounded-lg bg-raised py-2 text-xs font-semibold text-white"
         >
           Edit
         </button>
@@ -216,7 +218,7 @@ function AdminPopup({ station, onEdit, onMove }) {
             map.closePopup();
             onMove(station);
           }}
-          className="flex-1 rounded-lg bg-amber py-2 text-xs font-semibold text-navy"
+          className="flex-1 rounded-lg bg-warning py-2 text-xs font-semibold text-ink"
         >
           Move
         </button>
@@ -408,7 +410,7 @@ function StationLayer({ stations, selectedId, onSelectStation, admin }) {
                     positions={[cluster.center, fan[i]]}
                     interactive={false}
                     pathOptions={{
-                      color: "#13294b",
+                      color: "#050605",
                       weight: 1.5,
                       opacity: 0.55,
                       dashArray: "3 4",
@@ -524,11 +526,11 @@ export default function MapView({
                   <strong>Requested location</strong>
                   <div style={{ marginTop: 4 }}>{req.name}</div>
                   {req.description && (
-                    <div style={{ marginTop: 4, color: "#475569" }}>
+                    <div style={{ marginTop: 4, color: "#a3a99b" }}>
                       {req.description}
                     </div>
                   )}
-                  <div style={{ marginTop: 4, fontSize: 12, color: "#475569" }}>
+                  <div style={{ marginTop: 4, fontSize: 12, color: "#a3a99b" }}>
                     {req.phone} · {req.email}
                   </div>
                 </div>

@@ -7,11 +7,11 @@ import { APP_CONFIG } from "../config";
 // Navy pin the requester drops for their desired location.
 const requestPin = L.divIcon({
   className: "pic-request-pin",
-  html: `<div style="filter:drop-shadow(0 3px 4px rgba(19,41,75,.35))">
+  html: `<div style="filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))">
     <svg width="34" height="44" viewBox="0 0 34 44" xmlns="http://www.w3.org/2000/svg">
-      <path d="M17 0C7.6 0 0 7.4 0 16.6 0 28 17 44 17 44s17-16 17-27.4C34 7.4 26.4 0 17 0z" fill="#13294b"/>
-      <circle cx="17" cy="16" r="7" fill="white"/>
-      <circle cx="17" cy="16" r="3.2" fill="#13294b"/>
+      <path d="M17 0C7.6 0 0 7.4 0 16.6 0 28 17 44 17 44s17-16 17-27.4C34 7.4 26.4 0 17 0z" fill="#050605"/>
+      <circle cx="17" cy="16" r="7" fill="#9ef01a"/>
+      <circle cx="17" cy="16" r="3.2" fill="#050605"/>
     </svg></div>`,
   iconSize: [34, 44],
   iconAnchor: [17, 44],
@@ -119,18 +119,18 @@ export default function RequestStationModal({ open, onClose }) {
       <button
         onClick={onClose}
         aria-label="Close"
-        className="absolute inset-0 bg-navy/30"
+        className="absolute inset-0 bg-black/60"
       />
 
       <div className="safe-bottom relative max-h-[92dvh] w-full animate-sheet-up overflow-y-auto">
-        <div className="mx-auto max-w-md rounded-t-3xl bg-white px-5 pb-6 pt-3 shadow-[var(--shadow-sheet)]">
-          <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200" />
+        <div className="mx-auto max-w-md rounded-t-3xl bg-surface px-5 pb-6 pt-3 shadow-[var(--shadow-sheet)]">
+          <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line" />
 
           <div className="mb-1 flex items-center justify-between">
-            <h2 className="text-lg font-bold text-navy">Request a Station</h2>
+            <h2 className="text-lg font-bold text-ink">Request a Station</h2>
             <button
               onClick={onClose}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-navy-400"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-raised text-muted"
               aria-label="Close"
             >
               ✕
@@ -138,37 +138,37 @@ export default function RequestStationModal({ open, onClose }) {
           </div>
 
           {state === "sent" ? (
-            <div className="rounded-2xl bg-brand-green-light px-5 py-8 text-center">
-              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-brand-green text-white">
+            <div className="rounded-2xl bg-brand-green/15 px-5 py-8 text-center">
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-brand-green text-ground">
                 <BoltIcon />
               </div>
-              <p className="text-lg font-bold text-brand-green-dark">
+              <p className="text-lg font-bold text-brand-green">
                 Thanks for being Plugged In!
               </p>
-              <p className="mt-2 text-sm leading-relaxed text-brand-green-dark/90">
+              <p className="mt-2 text-sm leading-relaxed text-brand-green/90">
                 Your request is in. Thank you for helping make Plugged In
                 Charging better — we'll review your location and be in touch.
               </p>
               <button
                 onClick={onClose}
-                className="mt-5 rounded-xl bg-navy px-6 py-2.5 text-sm font-semibold text-white"
+                className="mt-5 rounded-xl bg-raised px-6 py-2.5 text-sm font-semibold text-white"
               >
                 Done
               </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-3">
-              <p className="text-sm text-navy-400">
+              <p className="text-sm text-muted">
                 Want a P.I.C. Point at your venue? Drop a pin where you'd like
                 one and we'll take a look.
               </p>
 
               {/* Pin picker */}
               <div>
-                <p className="mb-1 text-xs font-medium text-navy-400">
+                <p className="mb-1 text-xs font-medium text-muted">
                   Drag the pin to the exact spot
                 </p>
-                <div className="h-52 overflow-hidden rounded-2xl border border-slate-200">
+                <div className="h-52 overflow-hidden rounded-2xl border border-line">
                   {pos ? (
                     <MapContainer
                       center={pos}
@@ -187,7 +187,7 @@ export default function RequestStationModal({ open, onClose }) {
                       />
                     </MapContainer>
                   ) : (
-                    <div className="flex h-full items-center justify-center text-sm text-navy-400">
+                    <div className="flex h-full items-center justify-center text-sm text-muted">
                       Getting your location…
                     </div>
                   )}
@@ -200,7 +200,7 @@ export default function RequestStationModal({ open, onClose }) {
                 required
                 value={form.name}
                 onChange={update("name")}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm outline-none focus:border-brand-green"
+                className="w-full rounded-xl border border-line px-3.5 py-3 text-sm outline-none focus:border-brand-green"
               />
               <input
                 type="email"
@@ -208,7 +208,7 @@ export default function RequestStationModal({ open, onClose }) {
                 required
                 value={form.email}
                 onChange={update("email")}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm outline-none focus:border-brand-green"
+                className="w-full rounded-xl border border-line px-3.5 py-3 text-sm outline-none focus:border-brand-green"
               />
               <input
                 type="tel"
@@ -216,14 +216,14 @@ export default function RequestStationModal({ open, onClose }) {
                 required
                 value={form.phone}
                 onChange={update("phone")}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm outline-none focus:border-brand-green"
+                className="w-full rounded-xl border border-line px-3.5 py-3 text-sm outline-none focus:border-brand-green"
               />
               <textarea
                 placeholder="Anything else? (venue name, best spot, hours…)"
                 rows={2}
                 value={form.description}
                 onChange={update("description")}
-                className="w-full resize-none rounded-xl border border-slate-200 px-3.5 py-3 text-sm outline-none focus:border-brand-green"
+                className="w-full resize-none rounded-xl border border-line px-3.5 py-3 text-sm outline-none focus:border-brand-green"
               />
 
               {/* Honeypot */}
@@ -238,7 +238,7 @@ export default function RequestStationModal({ open, onClose }) {
               />
 
               {state === "error" && (
-                <p className="text-sm font-medium text-red-600">
+                <p className="text-sm font-medium text-critical">
                   Something went wrong. Please try again.
                 </p>
               )}
@@ -246,7 +246,7 @@ export default function RequestStationModal({ open, onClose }) {
               <button
                 type="submit"
                 disabled={state === "sending"}
-                className="w-full rounded-2xl bg-brand-green py-3.5 text-base font-semibold text-white transition active:scale-[0.98] disabled:opacity-60"
+                className="w-full rounded-2xl bg-brand-green py-3.5 text-base font-semibold text-ground transition active:scale-[0.98] disabled:opacity-60"
               >
                 {state === "sending" ? "Sending…" : "Submit request"}
               </button>

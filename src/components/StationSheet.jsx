@@ -12,24 +12,24 @@ export default function StationSheet({ station, onClose }) {
       <button
         onClick={onClose}
         aria-label="Close"
-        className="absolute inset-0 z-30 animate-fade-in bg-navy/20"
+        className="absolute inset-0 z-30 animate-fade-in bg-black/50"
       />
 
       <div className="safe-bottom absolute bottom-0 left-0 right-0 z-40 animate-sheet-up">
-        <div className="mx-auto max-w-md rounded-t-3xl bg-white px-5 pb-6 pt-3 shadow-[var(--shadow-sheet)]">
-          <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200" />
+        <div className="mx-auto max-w-md rounded-t-3xl bg-surface px-5 pb-6 pt-3 shadow-[var(--shadow-sheet)]">
+          <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line" />
 
           <div className="mb-4 flex items-start justify-between gap-3">
             <div>
-              <span className="mb-1 inline-flex items-center rounded-full bg-brand-green-light px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-brand-green-dark">
+              <span className="mb-1 inline-flex items-center rounded-full bg-brand-green/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-brand-green">
                 P.I.C. Point
               </span>
-              <h2 className="text-lg font-bold text-navy">{station.name}</h2>
-              <p className="mt-0.5 text-sm text-navy-400">{station.address}</p>
+              <h2 className="text-lg font-bold text-ink">{station.name}</h2>
+              <p className="mt-0.5 text-sm text-muted">{station.address}</p>
             </div>
             <button
               onClick={onClose}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-navy-400"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-raised text-muted"
               aria-label="Close"
             >
               ✕
@@ -37,15 +37,15 @@ export default function StationSheet({ station, onClose }) {
           </div>
 
           {/* Station size */}
-          <div className="mb-4 flex items-center gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-[var(--shadow-card)]">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-green-light">
-              <BatteryBoltIcon className="h-6 w-6 text-brand-green-dark" />
+          <div className="mb-4 flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-card)]">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-green/15">
+              <BatteryBoltIcon className="h-6 w-6 text-brand-green" />
             </div>
             <div>
-              <p className="text-xs font-medium text-navy-400">Battery Capacity</p>
-              <p className="text-2xl font-bold leading-tight text-navy">
+              <p className="text-xs font-medium text-muted">Battery Capacity</p>
+              <p className="text-2xl font-bold leading-tight text-ink">
                 {capacity}{" "}
-                <span className="text-base font-semibold text-navy-400">
+                <span className="text-base font-semibold text-muted">
                   {capacity === 1 ? "battery" : "batteries"}
                 </span>
               </p>
@@ -53,7 +53,7 @@ export default function StationSheet({ station, onClose }) {
           </div>
 
           {/* Hours */}
-          <div className="mb-5 flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5 text-sm text-navy-600">
+          <div className="mb-5 flex items-center gap-2 rounded-xl bg-raised px-3 py-2.5 text-sm text-soft">
             <ClockIcon />
             <span>{station.hours || "Hours unavailable"}</span>
           </div>
@@ -62,7 +62,7 @@ export default function StationSheet({ station, onClose }) {
             href={getDirectionsUrl(station)}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-green py-3.5 text-base font-semibold text-white shadow-lg shadow-brand-green/30 transition active:scale-[0.98]"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-green py-3.5 text-base font-semibold text-ground shadow-lg shadow-brand-green/20 transition active:scale-[0.98]"
           >
             <NavIcon />
             Navigate
