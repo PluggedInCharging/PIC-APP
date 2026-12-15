@@ -1,7 +1,8 @@
 // Custom service worker (injectManifest mode).
 // Precaches the app shell AND handles Web Push notifications.
-import { precacheAndRoute } from "workbox-precaching";
+import { cleanupOutdatedCaches, precacheAndRoute } from "workbox-precaching";
 
+cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
 
 // Activate the new SW immediately on update.
