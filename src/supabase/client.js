@@ -7,8 +7,11 @@
 // ------------------------------------------------------------------
 import { createClient } from "@supabase/supabase-js";
 
-const url = import.meta.env.VITE_SUPABASE_URL;
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+// Values pasted into a hosting dashboard can pick up stray spaces, line
+// breaks or quote marks, which break the key; tidy them first.
+const clean = (v) => (v ?? "").trim().replace(/^["']|["']$/g, "").trim();
+const url = clean(import.meta.env.VITE_SUPABASE_URL).replace(/\/+$/, "");
+const anonKey = clean(import.meta.env.VITE_SUPABASE_ANON_KEY).replace(/\s+/g, "");
 
 export const isSupabaseConfigured = Boolean(url && anonKey);
 
