@@ -13,6 +13,7 @@ create table if not exists public.stations (
   latitude           double precision not null,
   longitude          double precision not null,
   hours              text,
+  website            text,           -- venue's own site, shown on the station card
   terminal_id        text,
   total_slots        integer not null default 8,
   available_batteries integer not null default 0,

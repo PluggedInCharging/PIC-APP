@@ -52,11 +52,24 @@ export default function StationSheet({ station, onClose }) {
             </div>
           </div>
 
-          {/* Hours */}
-          <div className="mb-5 flex items-center gap-2 rounded-xl bg-raised px-3 py-2.5 text-sm text-soft">
-            <ClockIcon />
-            <span>{station.hours || "Hours unavailable"}</span>
-          </div>
+          {/* Venue website (hours live there, so they never go stale here) */}
+          {safeWebsite(station.website) && (
+            <a
+              href={safeWebsite(station.website)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mb-4 flex items-center gap-3 rounded-xl border border-line bg-raised px-3 py-2.5 text-sm transition active:scale-[0.98]"
+            >
+              <GlobeIcon />
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold text-ink">Venue website</span>
+                <span className="block truncate text-xs text-muted">
+                  Hours, menu and events
+                </span>
+              </span>
+              <span className="text-muted" aria-hidden="true">↗</span>
+            </a>
+          )}
 
           <a
             href={getDirectionsUrl(station)}
@@ -82,11 +95,20 @@ function BatteryBoltIcon({ className }) {
     </svg>
   );
 }
-function ClockIcon() {
+// Only ever link to a plain http(s) address.
+function safeWebsite(url) {
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" || u.protocol === "http:" ? u.href : null;
+  } catch {
+    return null;
+  }
+}
+function GlobeIcon() {
   return (
-    <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <svg className="h-5 w-5 shrink-0 text-brand-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5l3 2" strokeLinecap="round" />
+      <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
     </svg>
   );
 }

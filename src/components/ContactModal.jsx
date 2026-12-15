@@ -1,7 +1,7 @@
 import { APP_CONFIG } from "../config";
 
-// Contact Us overlay: three native-action buttons — Email (mailto),
-// Phone (tel), and Facebook (opens the page). No form / backend.
+// Contact Us overlay: Request a Station, book for an event, then
+// native-action buttons (phone, email) and links (website, social).
 export default function ContactModal({ open, onClose, onRequest }) {
   if (!open) return null;
   const { contact } = APP_CONFIG;
@@ -16,7 +16,7 @@ export default function ContactModal({ open, onClose, onRequest }) {
       />
 
       <div className="safe-bottom relative w-full animate-sheet-up">
-        <div className="mx-auto max-w-md rounded-t-3xl bg-surface px-5 pb-6 pt-3 shadow-[var(--shadow-sheet)]">
+        <div className="mx-auto max-h-[85dvh] max-w-md overflow-y-auto rounded-t-3xl bg-surface px-5 pb-6 pt-3 shadow-[var(--shadow-sheet)]">
           <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line" />
 
           <div className="mb-1 flex items-center justify-between">
@@ -56,6 +56,14 @@ export default function ContactModal({ open, onClose, onRequest }) {
             </button>
 
             <ContactButton
+              href={contact.events}
+              external
+              label="Book Us for Your Event"
+              value="Charging rentals for parties and events"
+              iconBg="bg-brand-green/15"
+              icon={<CalendarIcon className="h-5 w-5 text-brand-green" />}
+            />
+            <ContactButton
               href={telHref}
               label="Call Us"
               value={contact.phone}
@@ -70,7 +78,7 @@ export default function ContactModal({ open, onClose, onRequest }) {
               icon={<MailIcon className="h-5 w-5 text-ink" />}
             />
             <ContactButton
-              href="https://pluggedincharging.net"
+              href={contact.website}
               external
               label="Website"
               value="pluggedincharging.net"
@@ -84,6 +92,14 @@ export default function ContactModal({ open, onClose, onRequest }) {
               value="Message us on Facebook"
               iconBg="bg-[#1877F2]/10"
               icon={<FacebookIcon className="h-5 w-5 text-[#1877F2]" />}
+            />
+            <ContactButton
+              href={contact.instagram}
+              external
+              label="Instagram"
+              value={contact.instagramHandle}
+              iconBg="bg-[#E1306C]/10"
+              icon={<InstagramIcon className="h-5 w-5 text-[#E1306C]" />}
             />
           </div>
         </div>
@@ -142,6 +158,23 @@ function FacebookIcon({ className }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="currentColor">
       <path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.2c-1.2 0-1.6.75-1.6 1.5V12h2.7l-.43 2.9h-2.3v7A10 10 0 0 0 22 12z" />
+    </svg>
+  );
+}
+function InstagramIcon({ className }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+function CalendarIcon({ className }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M16 3v4M8 3v4M3 10h18" />
     </svg>
   );
 }

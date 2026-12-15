@@ -45,6 +45,7 @@ export function rowToStation(row) {
     address: row.address,
     coordinates: { latitude: row.latitude, longitude: row.longitude },
     hours: row.hours,
+    website: row.website ?? "",
     terminalId: row.terminal_id,
     totalSlots: row.total_slots,
     availableBatteries: row.available_batteries,
@@ -62,10 +63,27 @@ export function stationToRow(s) {
     address: s.address,
     latitude: Number(s.latitude),
     longitude: Number(s.longitude),
-    hours: s.hours,
+    website: normalizeWebsite(s.website) || null,
     terminal_id: s.terminalId,
     total_slots: Number(s.totalSlots) || 0,
     available_batteries: Number(s.availableBatteries) || 0,
     empty_slots: Number(s.emptySlots) || 0,
   };
+}
+
+// Venue websites: accept "venue.com" from the admin form and store a full
+// https:// address. Anything that isn't a plain http(s) web address is
+// dropped, so a station card can never link to something unsafe.
+export function normalizeWebsite(value) {
+  let v = (value ?? "").trim();
+  if (!v) return "";
+  if (!/^https?:\/\//i.test(v)) v = `https://${v}`;
+  try {
+    const u = new URL(v);
+    if (u.protocol !== "https:" && u.protocol !== "http:") return "";
+    if (!u.hostname.includes(".")) return "";
+    return u.href;
+  } catch {
+    return "";
+  }
 }

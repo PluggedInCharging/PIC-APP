@@ -39,10 +39,34 @@ export const APP_CONFIG = {
     maxZoom: 19,
   },
 
+  // Shown on the "How it works" screen. Only facts the owner has confirmed
+  // go here: each step is { title, text }, each question { q, a }.
+  // Still to come from the owner: price, how to start a rental, where to
+  // return, and what happens if a charger isn't returned.
+  howItWorks: {
+    steps: [
+      {
+        title: "Find a P.I.C. Point",
+        text: "Tap Near Me, or tap any pin on the map, to see the venue, how many batteries it holds, and directions.",
+      },
+    ],
+    faq: [
+      {
+        q: "What happens to the hold on my card?",
+        a: "The initial hold is refunded, minus what you used.",
+      },
+    ],
+  },
+
   // Shown in the Contact Us dialog.
   contact: {
     phone: "407-431-2715",
     email: "piccharging@gmail.com",
     facebook: "https://www.facebook.com/profile.php?id=61590770996509",
+    instagram: "https://www.instagram.com/pluggedincharging",
+    instagramHandle: "@pluggedincharging",
+    website: "https://pluggedincharging.net",
+    // Event rentals and venue partnerships on the main website.
+    events: "https://pluggedincharging.net/events",
   },
 };

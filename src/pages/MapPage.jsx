@@ -8,6 +8,7 @@ import ContactModal from "../components/ContactModal";
 import AdminLoginModal from "../components/AdminLoginModal";
 import RequestStationModal from "../components/RequestStationModal";
 import InstallPrompt from "../components/InstallPrompt";
+import HowItWorksModal from "../components/HowItWorksModal";
 import { useStations } from "../hooks/useStations";
 import { useGeolocation } from "../hooks/useGeolocation";
 import { useAuth } from "../hooks/useAuth";
@@ -28,6 +29,7 @@ export default function MapPage() {
   const [contactOpen, setContactOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
 
   // Supabase configured -> open the login dialog; demo -> go to /admin passcode.
   const handleAdmin = () =>
@@ -37,13 +39,18 @@ export default function MapPage() {
     <div className="relative h-[100dvh] w-full overflow-hidden">
       <MapView
         stations={stations}
+        fitStations
         selectedId={selected?.id}
         onSelectStation={setSelected}
         userPosition={position}
         requests={session ? requests : []}
       />
 
-      <Header isLive={isLive} onAdmin={handleAdmin} />
+      <Header
+        isLive={isLive}
+        onAdmin={handleAdmin}
+        onHelp={() => setHelpOpen(true)}
+      />
 
       {error && !loading && (
         <div className="absolute left-0 right-0 top-24 z-20 px-4">
@@ -71,6 +78,11 @@ export default function MapPage() {
       <InstallPrompt />
 
       <StationSheet station={selected} onClose={() => setSelected(null)} />
+      <HowItWorksModal
+        open={helpOpen}
+        onClose={() => setHelpOpen(false)}
+        onContact={() => setContactOpen(true)}
+      />
       <ContactModal
         open={contactOpen}
         onClose={() => setContactOpen(false)}

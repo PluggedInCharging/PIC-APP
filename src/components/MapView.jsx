@@ -18,7 +18,7 @@ import { APP_CONFIG } from "../config";
 //
 // Props:
 //   stations, selectedId, onSelectStation, userPosition, requests
-//   fitStations  — on first load, zoom to fit every station (admin map)
+//   fitStations  — on first load, zoom to fit every station
 //   admin        — null for the public map. For the admin map:
 //                  { movingId, movingPosition, onEdit, onMove, onDragEnd }
 //
@@ -168,17 +168,28 @@ function RecenterOnUser({ userPosition }) {
   return null;
 }
 
-// Admin map: once stations arrive, zoom so every pin is on screen.
-function FitStationsOnce({ stations }) {
+// Once stations arrive, zoom so every pin is on screen (public and admin
+// maps). Extra top/bottom padding keeps pins clear of the floating header
+// and bottom bar.
+function FitStationsOnce({ stations, skip }) {
   const map = useMap();
   const done = useRef(false);
   useEffect(() => {
     if (done.current) return;
+    // The customer already asked for "Near Me": stay on them.
+    if (skip) {
+      done.current = true;
+      return;
+    }
     const pts = stations.filter((s) => s.coordinates).map(toLatLng);
     if (pts.length === 0) return;
     done.current = true;
-    map.fitBounds(L.latLngBounds(pts), { padding: [48, 48], maxZoom: 15 });
-  }, [stations, map]);
+    map.fitBounds(L.latLngBounds(pts), {
+      paddingTopLeft: [32, 100],
+      paddingBottomRight: [32, 120],
+      maxZoom: 15,
+    });
+  }, [stations, map, skip]);
   return null;
 }
 
@@ -546,7 +557,9 @@ export default function MapView({
           />
         )}
 
-        {fitStations && <FitStationsOnce stations={stations} />}
+        {fitStations && (
+          <FitStationsOnce stations={stations} skip={!!userPosition} />
+        )}
         <RecenterOnUser userPosition={userPosition} />
       </MapContainer>
     </div>

@@ -5,6 +5,7 @@ import {
   supabase,
   isSupabaseConfigured,
   stationToRow,
+  normalizeWebsite,
 } from "../../supabase/client";
 import { useStations } from "../../hooks/useStations";
 import { useAuth } from "../../hooks/useAuth";
@@ -28,7 +29,7 @@ const EMPTY = {
   address: "",
   latitude: "",
   longitude: "",
-  hours: "",
+  website: "",
   terminalId: "",
   totalSlots: "",
 };
@@ -307,7 +308,7 @@ function Dashboard({ adminEmail, onSignOut }) {
                   }))
                 }
               />
-              <Field label="Hours" value={form.hours} onChange={update("hours")} />
+              <Field label="Venue website" value={form.website} onChange={update("website")} placeholder="venue.com" inputMode="url" />
               <Field label="Terminal / hardware ID" value={form.terminalId} onChange={update("terminalId")} />
               <Field label="Battery Capacity" value={form.totalSlots} onChange={update("totalSlots")} inputMode="numeric" />
               <button
@@ -796,7 +797,7 @@ function toForm(s) {
     address: s.address ?? "",
     latitude: String(s.coordinates?.latitude ?? ""),
     longitude: String(s.coordinates?.longitude ?? ""),
-    hours: s.hours ?? "",
+    website: s.website ?? "",
     terminalId: s.terminalId ?? "",
     totalSlots: String(s.totalSlots ?? ""),
   };
@@ -845,7 +846,8 @@ function StationRow({ station, editing, onStartEdit, onStopEdit, onDelete }) {
     const name = form.name.trim();
     if (name !== (station.name ?? "")) patch.name = name;
     if (form.address !== (station.address ?? "")) patch.address = form.address;
-    if (form.hours !== (station.hours ?? "")) patch.hours = form.hours;
+    const website = normalizeWebsite(form.website);
+    if (website !== (station.website ?? "")) patch.website = website || null;
     if (form.terminalId !== (station.terminalId ?? "")) patch.terminal_id = form.terminalId;
     const slots = Number(form.totalSlots) || 0;
     if (slots !== (station.totalSlots ?? 0)) patch.total_slots = slots;
@@ -912,7 +914,7 @@ function StationRow({ station, editing, onStartEdit, onStopEdit, onDelete }) {
             }))
           }
         />
-        <Field label="Hours" value={form.hours} onChange={update("hours")} />
+        <Field label="Venue website" value={form.website} onChange={update("website")} placeholder="venue.com" inputMode="url" />
         <Field label="Terminal / hardware ID" value={form.terminalId} onChange={update("terminalId")} />
         <Field label="Battery Capacity" value={form.totalSlots} onChange={update("totalSlots")} inputMode="numeric" />
         {error && <p className="text-xs font-medium text-critical">{error}</p>}
