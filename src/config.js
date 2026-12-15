@@ -42,7 +42,7 @@ export const APP_CONFIG = {
   // Shown in the Contact Us dialog.
   contact: {
     phone: "407-431-2715",
-    email: "Stevenhage85@gmail.com",
+    email: "piccharging@gmail.com",
     facebook: "https://www.facebook.com/profile.php?id=61590770996509",
   },
 };
