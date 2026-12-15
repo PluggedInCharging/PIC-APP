@@ -26,10 +26,15 @@ export function useStations() {
     let active = true;
 
     async function load() {
-      const { data, error: err } = await supabase
-        .from("stations")
-        .select("*")
-        .order("name");
+      let data, err;
+      try {
+        ({ data, error: err } = await supabase
+          .from("stations")
+          .select("*")
+          .order("name"));
+      } catch (e) {
+        err = e;
+      }
       if (!active) return;
       if (err) {
         console.error("[PIC] Failed to load stations:", err);

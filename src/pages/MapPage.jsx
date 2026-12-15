@@ -16,7 +16,7 @@ import { isSupabaseConfigured } from "../supabase/client";
 
 // Primary screen: full-bleed map with floating header/nav and overlays.
 export default function MapPage() {
-  const { stations, loading, isLive } = useStations();
+  const { stations, loading, error, isLive } = useStations();
   const { position, status, locate } = useGeolocation();
 
   // Admin-only: when signed in, overlay purple pins for requested locations.
@@ -44,6 +44,14 @@ export default function MapPage() {
       />
 
       <Header isLive={isLive} onAdmin={handleAdmin} />
+
+      {error && !loading && (
+        <div className="absolute left-0 right-0 top-24 z-20 px-4">
+          <p className="mx-auto max-w-md rounded-xl bg-critical/15 px-3 py-2 text-center text-xs font-semibold text-critical">
+            Couldn't load stations ({error.message || "connection error"})
+          </p>
+        </div>
+      )}
 
       {loading && (
         <div className="absolute inset-0 z-10 flex items-center justify-center">
