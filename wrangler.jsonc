@@ -1,0 +1,13 @@
+// Cloudflare Workers hosting for the Plugged In Charging station finder.
+// Static site only: Cloudflare serves the built files in ./dist.
+// "single-page-application" sends any unknown path (like /admin) to
+// index.html so the app's own routing handles it on refresh / deep link.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "pic-app",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

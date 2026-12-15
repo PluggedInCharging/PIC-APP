@@ -27,3 +27,7 @@ npm-debug.log*
 # Firebase
 .firebase
 firebase-debug.log
+
+# Cloudflare Wrangler
+.wrangler
+.dev.vars*

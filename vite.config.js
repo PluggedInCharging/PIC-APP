@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 
-// Netlify serves from the domain root, so the base is "/".
+// Cloudflare (and Netlify before it) serves from the domain root, so the base is "/".
 // (For a GitHub Pages project site served from /<repo>/, this would be
 // "/PIC-APP/" instead.)
 const PROD_BASE = "/";
