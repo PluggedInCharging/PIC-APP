@@ -7,7 +7,7 @@
 // Secrets to set (Dashboard > Edge Functions > notify-request > Secrets):
 //   VAPID_PUBLIC_KEY   = BCGznBZ_iEc6pnf0adf50agzwWyPQAqnv_TQWHb8KcnNtvLzPWTCqpu_CeLHUCIgS_YcJIX3ECKG4QSmJvOoVxw
 //   VAPID_PRIVATE_KEY  = cwjfgBkHgoV6rZ--PB1lrBTN46cs1LXoJfXpwy2cXpw
-//   VAPID_SUBJECT      = mailto:stevenhage85@gmail.com
+//   VAPID_SUBJECT      = mailto:piccharging@gmail.com
 // (SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided automatically.)
 
 import webpush from "npm:web-push@3.6.7";
@@ -19,7 +19,7 @@ const supabase = createClient(
 );
 
 webpush.setVapidDetails(
-  Deno.env.get("VAPID_SUBJECT") ?? "mailto:stevenhage85@gmail.com",
+  Deno.env.get("VAPID_SUBJECT") ?? "mailto:piccharging@gmail.com",
   Deno.env.get("VAPID_PUBLIC_KEY")!,
   Deno.env.get("VAPID_PRIVATE_KEY")!,
 );
