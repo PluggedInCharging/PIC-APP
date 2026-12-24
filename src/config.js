@@ -39,23 +39,36 @@ export const APP_CONFIG = {
     maxZoom: 19,
   },
 
-  // Shown on the "How it works" screen. Only facts the owner has confirmed
-  // go here: each step is { title, text }, each question { q, a }.
-  // Still to come from the owner: price, how to start a rental, where to
-  // return, and what happens if a charger isn't returned.
+  // Shown on the "How it works" screen, in the owner's confirmed wording
+  // (Dec 24). Each step is { title, text }; faq entries are { q, a }.
   howItWorks: {
     steps: [
       {
-        title: "Find a P.I.C. Point",
-        text: "Tap Near Me, or tap any pin on the map, to see the venue, how many batteries it holds, and directions.",
+        title: "Find a station",
+        text: "Pick the closest P.I.C. Point on the map, or tap Near Me.",
       },
-    ],
-    faq: [
       {
-        q: "What happens to the hold on my card?",
-        a: "The initial hold is refunded, minus what you used.",
+        title: "Rent",
+        text: "Tap your card, Apple Pay or Google Pay at the station, and take the charger that pops out.",
+      },
+      {
+        title: "Price",
+        text: "Each location sets its own price, shown on the station screen before you pay.",
+      },
+      {
+        title: "Your card",
+        text: "There's a temporary hold on your card. You get it back, minus what you used.",
+      },
+      {
+        title: "Return",
+        text: "Drop it at any Plugged In station.",
+      },
+      {
+        title: "Didn't return it?",
+        text: "You're charged $45 and the charger is yours to keep. Recharge it and use it as long as you like.",
       },
     ],
+    faq: [],
   },
 
   // Shown in the Contact Us dialog.
