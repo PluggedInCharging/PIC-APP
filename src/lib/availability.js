@@ -17,6 +17,33 @@ export function getReturnStatus(emptySlots) {
   return { level: "good", label: `${emptySlots} return slots` };
 }
 
+/**
+ * What the station card says about a live reading (see lib/places.js), or
+ * null when there is none. `count` is left out when no number is certain:
+ * the station is offline, or not every station there could be read.
+ */
+export function getLiveCard(live) {
+  if (!live) return null;
+  const { online, stations, available, slots } = live;
+  if (online === 0) return { level: "empty", label: "Offline", count: null };
+  const some = stations !== null && online < stations;
+  return {
+    level: some ? "low" : "good",
+    label: some ? `${online} of ${stations} stations online` : "Online",
+    count:
+      available === null
+        ? null
+        : {
+            number: available,
+            words: slots
+              ? `of ${slots} ${slots === 1 ? "battery" : "batteries"}`
+              : available === 1
+                ? "battery"
+                : "batteries",
+          },
+  };
+}
+
 // Maps a level to brand color classes (kept in one place for consistency).
 export const STATUS_STYLES = {
   good: {

@@ -1,10 +1,13 @@
 import { getDirectionsUrl } from "../lib/navigation";
+import { getLiveCard, STATUS_STYLES } from "../lib/availability";
 
 // Bottom sheet shown when a station pin is tapped.
 export default function StationSheet({ station, onClose }) {
   if (!station) return null;
 
   const capacity = station.totalSlots ?? 0;
+  // Stations the admin has a live reading for; null for all others.
+  const live = getLiveCard(station.live);
 
   return (
     <>
@@ -21,9 +24,21 @@ export default function StationSheet({ station, onClose }) {
 
           <div className="mb-4 flex items-start justify-between gap-3">
             <div>
-              <span className="mb-1 inline-flex items-center rounded-full bg-brand-green/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-brand-green">
-                P.I.C. Point
-              </span>
+              <div className="mb-1 flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center rounded-full bg-brand-green/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-brand-green">
+                  P.I.C. Point
+                </span>
+                {live && (
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${STATUS_STYLES[live.level].chip}`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${STATUS_STYLES[live.level].dot}`}
+                    />
+                    {live.label}
+                  </span>
+                )}
+              </div>
               <h2 className="text-lg font-bold text-ink">{station.name}</h2>
               <p className="mt-0.5 text-sm text-muted">{station.address}</p>
             </div>
@@ -36,18 +51,24 @@ export default function StationSheet({ station, onClose }) {
             </button>
           </div>
 
-          {/* Station size, when it is known */}
-          {capacity > 0 && (
+          {/* What can be taken right now, or else the station's size */}
+          {(live?.count || capacity > 0) && (
             <div className="mb-4 flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-card)]">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-green/15">
                 <BatteryBoltIcon className="h-6 w-6 text-brand-green" />
               </div>
               <div>
-                <p className="text-xs font-medium text-muted">Battery Capacity</p>
+                <p className="text-xs font-medium text-muted">
+                  {live?.count ? "Available now" : "Battery Capacity"}
+                </p>
                 <p className="text-2xl font-bold leading-tight text-ink">
-                  {capacity}{" "}
+                  {live?.count ? live.count.number : capacity}{" "}
                   <span className="text-base font-semibold text-muted">
-                    {capacity === 1 ? "battery" : "batteries"}
+                    {live?.count
+                      ? live.count.words
+                      : capacity === 1
+                        ? "battery"
+                        : "batteries"}
                   </span>
                 </p>
               </div>
