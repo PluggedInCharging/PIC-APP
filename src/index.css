@@ -121,25 +121,6 @@ body {
   opacity: 0.45;
 }
 
-@keyframes pic-bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-.pic-pin-moving {
-  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
-  animation: pic-bob 1s ease-in-out infinite;
-  cursor: grab;
-}
-.leaflet-marker-draggable .pic-pin-moving:active {
-  cursor: grabbing;
-  animation: none;
-}
-
 .pic-admin-popup .leaflet-popup-content-wrapper {
   border-radius: 14px;
   box-shadow: var(--shadow-card);

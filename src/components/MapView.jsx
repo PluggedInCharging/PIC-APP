@@ -19,8 +19,8 @@ import { APP_CONFIG } from "../config";
 // Props:
 //   stations, selectedId, onSelectStation, userPosition, requests
 //   fitStations  — on first load, zoom to fit every station
-//   admin        — null for the public map. For the admin map:
-//                  { movingId, movingPosition, onEdit, onMove, onDragEnd }
+//   details      — admin map: tapping a pin opens a small card with its
+//                  name, address and position
 //
 // Pins that would overlap at the current zoom are merged into a green
 // count badge ("3"). Tapping it zooms in until they separate; if they
@@ -48,14 +48,6 @@ function makeIcon(selected) {
     popupAnchor: [0, -42],
   });
 }
-
-// Admin "Move" mode: the pin being repositioned is amber and bobs.
-const movingIcon = L.divIcon({
-  className: "pic-pin",
-  html: `<div class="pic-pin-moving">${pinSvg("#ffc53d")}</div>`,
-  iconSize: [34, 44],
-  iconAnchor: [17, 44],
-});
 
 // Cluster badge: a green circle with the number of P.I.C. Points inside.
 function clusterIcon(count, { selected, open }) {
@@ -193,8 +185,7 @@ function FitStationsOnce({ stations, skip }) {
   return null;
 }
 
-function AdminPopup({ station, onEdit, onMove }) {
-  const map = useMap();
+function DetailsPopup({ station }) {
   const c = station.coordinates;
   return (
     <div className="min-w-[200px]">
@@ -212,28 +203,6 @@ function AdminPopup({ station, onEdit, onMove }) {
       <p className="mt-1 font-mono text-[11px] text-muted">
         {c.latitude.toFixed(5)}, {c.longitude.toFixed(5)}
       </p>
-      <div className="mt-2.5 flex gap-2">
-        <button
-          type="button"
-          onClick={() => {
-            map.closePopup();
-            onEdit(station);
-          }}
-          className="flex-1 rounded-lg bg-raised py-2 text-xs font-semibold text-white"
-        >
-          Edit
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            map.closePopup();
-            onMove(station);
-          }}
-          className="flex-1 rounded-lg bg-warning py-2 text-xs font-semibold text-ink"
-        >
-          Move
-        </button>
-      </div>
     </div>
   );
 }
@@ -242,15 +211,12 @@ function AdminPopup({ station, onEdit, onMove }) {
 // Leaflet stacks markers by screen y (southern pins on top). We override
 // that so the newest P.I.C. Point wins when two pins overlap. Offsets are
 // multiples of Z_STEP, which is larger than any screen height, so age
-// always beats latitude. Badges, the selected pin and the moving pin sit
-// above everything.
+// always beats latitude. Badges and the selected pin sit above everything.
 const Z_STEP = 10000;
 const Z_SELECTED = 5_000_000;
 const Z_BADGE = 6_000_000;
-const Z_MOVING = 7_000_000;
 
-function StationMarker({ station, position, selected, onSelect, admin, rank = 0 }) {
-  const locked = Boolean(admin?.movingId);
+function StationMarker({ station, position, selected, onSelect, details, rank = 0 }) {
   return (
     <Marker
       position={position}
@@ -258,24 +224,17 @@ function StationMarker({ station, position, selected, onSelect, admin, rank = 0 
       zIndexOffset={selected ? Z_SELECTED : rank * Z_STEP}
       bubblingMouseEvents={false}
       eventHandlers={{
-        click: () => {
-          if (locked) return;
-          onSelect?.(station);
-        },
+        click: () => onSelect?.(station),
       }}
     >
-      {admin && !locked && (
+      {details && (
         <Popup
           closeButton={false}
           className="pic-admin-popup"
           minWidth={200}
           autoPanPadding={[24, 72]}
         >
-          <AdminPopup
-            station={station}
-            onEdit={admin.onEdit}
-            onMove={admin.onMove}
-          />
+          <DetailsPopup station={station} />
         </Popup>
       )}
     </Marker>
@@ -290,7 +249,7 @@ function StationMarker({ station, position, selected, onSelect, admin, rank = 0 
 // apart, not so close that the block disappears.
 const REVEAL_MAX_ZOOM = 18;
 
-function StationLayer({ stations, selectedId, onSelectStation, admin }) {
+function StationLayer({ stations, selectedId, onSelectStation, details }) {
   const map = useMap();
   const { maxZoom } = APP_CONFIG.map;
   const [zoom, setZoom] = useState(() => map.getZoom());
@@ -306,11 +265,9 @@ function StationLayer({ stations, selectedId, onSelectStation, admin }) {
     click: () => setOpenKeys(new Set()),
   });
 
-  // The pin being moved (admin) is drawn separately, never clustered.
   const clusterable = useMemo(
-    () =>
-      stations.filter((s) => s.coordinates && s.id !== admin?.movingId),
-    [stations, admin?.movingId],
+    () => stations.filter((s) => s.coordinates),
+    [stations],
   );
   const clusters = useMemo(
     () => buildClusters(clusterable, map, zoom),
@@ -388,7 +345,7 @@ function StationLayer({ stations, selectedId, onSelectStation, admin }) {
               position={toLatLng(s)}
               selected={s.id === selectedId}
               onSelect={onSelectStation}
-              admin={admin}
+              details={details}
               rank={rank.get(s.id)}
             />
           );
@@ -432,7 +389,7 @@ function StationLayer({ stations, selectedId, onSelectStation, admin }) {
                     position={fan[i]}
                     selected={s.id === selectedId}
                     onSelect={onSelectStation}
-                    admin={admin}
+                    details={details}
                     rank={rank.get(s.id)}
                   />
                 </Fragment>
@@ -444,32 +401,6 @@ function StationLayer({ stations, selectedId, onSelectStation, admin }) {
   );
 }
 
-// Admin "Move" mode: draggable amber pin; tapping the map also moves it.
-function MovingMarker({ position, onDragEnd }) {
-  const ref = useRef(null);
-  useMapEvents({
-    click(e) {
-      onDragEnd(e.latlng.lat, e.latlng.lng);
-    },
-  });
-  return (
-    <Marker
-      ref={ref}
-      draggable
-      position={position}
-      icon={movingIcon}
-      zIndexOffset={Z_MOVING}
-      bubblingMouseEvents={false}
-      eventHandlers={{
-        dragend() {
-          const ll = ref.current?.getLatLng();
-          if (ll) onDragEnd(ll.lat, ll.lng);
-        },
-      }}
-    />
-  );
-}
-
 export default function MapView({
   stations,
   selectedId,
@@ -477,18 +408,13 @@ export default function MapView({
   userPosition,
   requests = [],
   fitStations = false,
-  admin = null,
+  details = false,
 }) {
   const { defaultCenter, defaultZoom, map: mapCfg } = APP_CONFIG;
   const center = useMemo(
     () => [defaultCenter.latitude, defaultCenter.longitude],
     [defaultCenter],
   );
-
-  const moving =
-    admin?.movingId && admin.movingPosition
-      ? { id: admin.movingId, position: admin.movingPosition }
-      : null;
 
   return (
     // `isolate` traps Leaflet's internal z-index (panes/controls up to 800)
@@ -512,15 +438,8 @@ export default function MapView({
           stations={stations}
           selectedId={selectedId}
           onSelectStation={onSelectStation}
-          admin={admin}
+          details={details}
         />
-
-        {moving && (
-          <MovingMarker
-            position={moving.position}
-            onDragEnd={admin.onDragEnd}
-          />
-        )}
 
         {/* Admin-only purple pins for requested locations */}
         {requests.map((req) => {

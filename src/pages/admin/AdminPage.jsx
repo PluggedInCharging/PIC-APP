@@ -1,16 +1,10 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { pushStatus, enablePush, disablePush } from "../../lib/push";
-import {
-  supabase,
-  isSupabaseConfigured,
-  stationToRow,
-  normalizeWebsite,
-} from "../../supabase/client";
+import { isSupabaseConfigured } from "../../supabase/client";
 import { useStations } from "../../hooks/useStations";
 import { useAuth } from "../../hooks/useAuth";
 import { useRequests } from "../../hooks/useRequests";
-import { checkCoords, distanceMeters, formatDistance } from "../../lib/geo";
 import MapView from "../../components/MapView";
 
 // ------------------------------------------------------------------
@@ -23,21 +17,6 @@ import MapView from "../../components/MapView";
 //    just so the screen is explorable in demo mode. Never real security.
 // ------------------------------------------------------------------
 const PASSCODE = import.meta.env.VITE_ADMIN_PASSCODE || "changeme";
-
-const EMPTY = {
-  name: "",
-  address: "",
-  latitude: "",
-  longitude: "",
-  website: "",
-  terminalId: "",
-  totalSlots: "",
-};
-
-// A move bigger than this asks "are you sure?" before saving.
-const BIG_MOVE_M = 1000;
-// A phone fix worse than this is flagged (a building or more off).
-const POOR_ACCURACY_M = 40;
 
 export default function AdminPage() {
   const { session, loading, signIn, signOut } = useAuth();
@@ -174,65 +153,6 @@ function Dashboard({ adminEmail, onSignOut }) {
   const requestsApi = useRequests(true);
   const newCount = requestsApi.requests.filter((r) => r.status === "new").length;
   const [tab, setTab] = useState("points"); // points | map | requests
-  const [form, setForm] = useState(EMPTY);
-  const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState("");
-  const [addCoordCheck, setAddCoordCheck] = useState(null);
-
-  // Which StationRow is in edit mode (lifted so the map's "Edit" can open it).
-  const [editingId, setEditingId] = useState(null);
-
-  const update = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
-
-  async function handleAdd(e) {
-    e.preventDefault();
-    setAddCoordCheck(null);
-    if (!form.name.trim()) {
-      setNotice("Venue name can't be empty.");
-      return;
-    }
-    const check = checkCoords(form.latitude, form.longitude);
-    if (check.status === "error") {
-      setAddCoordCheck(check);
-      setNotice("");
-      return;
-    }
-    if (check.status === "warn" && !confirm(`${check.message}\n\nAdd it anyway?`)) {
-      return;
-    }
-    if (!isSupabaseConfigured) {
-      setNotice("Connect Supabase (.env) to save P.I.C. Points. Nothing was written.");
-      return;
-    }
-    setSaving(true);
-    try {
-      const { error } = await supabase.from("stations").insert(
-        stationToRow({ ...form, latitude: check.lat, longitude: check.lng }),
-      );
-      if (error) throw error;
-      setForm(EMPTY);
-      setNotice("P.I.C. Point added.");
-    } catch (err) {
-      console.error(err);
-      setNotice("Failed to add P.I.C. Point: " + err.message);
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function handleDelete(id) {
-    if (!isSupabaseConfigured) return;
-    if (!confirm("Delete this P.I.C. Point?")) return;
-    const { error } = await supabase.from("stations").delete().eq("id", id);
-    if (error) console.error(error);
-    if (editingId === id) setEditingId(null);
-  }
-
-  // From the map popup: jump to that point's edit form on the Points tab.
-  function editFromMap(station) {
-    setTab("points");
-    setEditingId(station.id);
-  }
 
   return (
     <div className="min-h-[100dvh] bg-ground pb-12">
@@ -281,66 +201,24 @@ function Dashboard({ adminEmail, onSignOut }) {
           <>
             {!isSupabaseConfigured && (
               <p className="mt-4 rounded-xl bg-warning/15 px-4 py-3 text-sm text-warning">
-                Demo mode — Supabase isn't configured, so changes aren't saved.
-                P.I.C. Points below are mock data.
+                Demo mode. The P.I.C. Points below are mock data.
               </p>
             )}
 
-            <form
-              onSubmit={handleAdd}
-              className="mt-4 space-y-2.5 rounded-2xl bg-surface p-4 shadow-[var(--shadow-card)]"
-            >
-              <h2 className="font-semibold text-ink">Add a P.I.C. Point</h2>
-              <Field label="Venue name" value={form.name} onChange={update("name")} />
-              <Field label="Address" value={form.address} onChange={update("address")} />
-              <CoordFields
-                form={form}
-                setForm={setForm}
-                check={addCoordCheck}
-                onClearCheck={() => setAddCoordCheck(null)}
-              />
-              <LocateButton
-                onLocate={(lat, lng) =>
-                  setForm((f) => ({
-                    ...f,
-                    latitude: lat.toFixed(6),
-                    longitude: lng.toFixed(6),
-                  }))
-                }
-              />
-              <Field label="Venue website" value={form.website} onChange={update("website")} placeholder="venue.com" inputMode="url" />
-              <Field label="Terminal / hardware ID" value={form.terminalId} onChange={update("terminalId")} />
-              <Field label="Battery Capacity" value={form.totalSlots} onChange={update("totalSlots")} inputMode="numeric" />
-              <button
-                disabled={saving}
-                className="w-full rounded-xl bg-brand-green py-3 text-sm font-semibold text-ground disabled:opacity-60"
-              >
-                {saving ? "Saving…" : "Add P.I.C. Point"}
-              </button>
-              {notice && <p className="text-center text-xs text-muted">{notice}</p>}
-            </form>
+            <ManagedNote />
 
             <h2 className="mt-6 mb-2 font-semibold text-ink">
               P.I.C. Points ({stations.length})
             </h2>
             <ul className="space-y-2">
               {stations.map((s) => (
-                <StationRow
-                  key={s.id}
-                  station={s}
-                  editing={editingId === s.id}
-                  onStartEdit={() => setEditingId(s.id)}
-                  onStopEdit={() => setEditingId(null)}
-                  onDelete={handleDelete}
-                />
+                <StationRow key={s.id} station={s} />
               ))}
             </ul>
           </>
         )}
 
-        {tab === "map" && (
-          <AdminMap stations={stations} onEdit={editFromMap} />
-        )}
+        {tab === "map" && <AdminMap stations={stations} />}
 
         {tab === "requests" && <RequestsInbox {...requestsApi} />}
       </div>
@@ -348,85 +226,21 @@ function Dashboard({ adminEmail, onSignOut }) {
   );
 }
 
-// ------------------------------------------------------------------
-// Map tab: tap a pin -> Edit / Move. Move = drag the amber pin (or tap
-// the map), then Save / Cancel. Nothing is written until Save.
-// ------------------------------------------------------------------
-function AdminMap({ stations, onEdit }) {
+// Stations are kept in the admin console now, so the app and the website
+// always show the same list. This page only shows it.
+function ManagedNote() {
+  return (
+    <p className="mt-4 rounded-2xl bg-surface px-4 py-3 text-sm text-muted shadow-[var(--shadow-card)]">
+      To add, move or remove a P.I.C. Point, use{" "}
+      <strong className="text-ink">Public map</strong> or{" "}
+      <strong className="text-ink">Venues</strong> in your Plugged In admin.
+      This app picks up the change within a minute.
+    </p>
+  );
+}
+
+function AdminMap({ stations }) {
   const [selected, setSelected] = useState(null);
-  const [moving, setMoving] = useState(null); // { station, pos: [lat, lng] }
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-
-  function startMove(station) {
-    setError("");
-    setNotice("");
-    setSelected(station);
-    setMoving({
-      station,
-      pos: [station.coordinates.latitude, station.coordinates.longitude],
-    });
-  }
-
-  function cancelMove() {
-    setMoving(null);
-    setError("");
-  }
-
-  async function saveMove() {
-    if (!moving) return;
-    const { station, pos } = moving;
-    const check = checkCoords(pos[0], pos[1]);
-    if (check.status === "error") {
-      setError(check.message);
-      return;
-    }
-    if (check.status === "warn" && !confirm(`${check.message}\n\nSave anyway?`)) {
-      return;
-    }
-    const moved = distanceMeters(station.coordinates, {
-      latitude: check.lat,
-      longitude: check.lng,
-    });
-    if (moved < 0.5) {
-      setMoving(null);
-      return;
-    }
-    if (
-      moved > BIG_MOVE_M &&
-      !confirm(
-        `This moves "${station.name}" about ${formatDistance(moved)}. Save the new location?`,
-      )
-    ) {
-      return;
-    }
-    if (!isSupabaseConfigured) {
-      setError("Demo mode — connect Supabase to save the new location.");
-      return;
-    }
-    setSaving(true);
-    setError("");
-    const { error: err } = await supabase
-      .from("stations")
-      .update({ latitude: check.lat, longitude: check.lng })
-      .eq("id", station.id);
-    setSaving(false);
-    if (err) {
-      setError(err.message);
-      return;
-    }
-    setMoving(null);
-    setNotice(`Moved "${station.name}" ${formatDistance(moved)}.`);
-  }
-
-  const movedBy = moving
-    ? distanceMeters(moving.station.coordinates, {
-        latitude: moving.pos[0],
-        longitude: moving.pos[1],
-      })
-    : 0;
-
   return (
     <div className="mt-4 overflow-hidden rounded-2xl bg-surface shadow-[var(--shadow-card)]">
       <div className="relative h-[60dvh] min-h-[360px]">
@@ -435,69 +249,13 @@ function AdminMap({ stations, onEdit }) {
           selectedId={selected?.id}
           onSelectStation={setSelected}
           fitStations
-          admin={{
-            movingId: moving?.station.id ?? null,
-            movingPosition: moving?.pos ?? null,
-            onEdit,
-            onMove: startMove,
-            onDragEnd: (lat, lng) =>
-              setMoving((m) => (m ? { ...m, pos: [lat, lng] } : m)),
-          }}
+          details
         />
-
-        {moving && (
-          <div className="absolute left-3 right-3 top-3 z-20 rounded-2xl bg-surface/95 p-3 shadow-[var(--shadow-card)] backdrop-blur">
-            <p className="text-sm font-semibold text-ink">
-              Moving: {moving.station.name}
-            </p>
-            <p className="mt-0.5 text-xs text-muted">
-              Drag the amber pin (or tap the map) to the new spot.
-              {movedBy >= 1 && (
-                <>
-                  {" "}
-                  Moved <strong className="text-ink">{formatDistance(movedBy)}</strong>.
-                </>
-              )}
-            </p>
-            <p className="mt-0.5 font-mono text-[11px] text-muted">
-              {moving.pos[0].toFixed(6)}, {moving.pos[1].toFixed(6)}
-            </p>
-            {error && (
-              <p className="mt-1 text-xs font-medium text-critical">{error}</p>
-            )}
-            <div className="mt-2 flex gap-2">
-              <button
-                type="button"
-                onClick={saveMove}
-                disabled={saving}
-                className="flex-1 rounded-xl bg-brand-green py-2 text-sm font-semibold text-ground disabled:opacity-60"
-              >
-                {saving ? "Saving…" : "Save location"}
-              </button>
-              <button
-                type="button"
-                onClick={cancelMove}
-                disabled={saving}
-                className="rounded-xl bg-raised px-4 py-2 text-sm font-semibold text-muted"
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        )}
       </div>
-
-      <div className="px-4 py-3 text-xs text-muted">
-        {notice ? (
-          <p className="font-medium text-brand-green">{notice}</p>
-        ) : (
-          <p>
-            Tap a pin to <strong className="text-ink">Edit</strong> its details or{" "}
-            <strong className="text-ink">Move</strong> it. A numbered circle means
-            several points are close together — tap it to zoom in.
-          </p>
-        )}
-      </div>
+      <p className="px-4 py-3 text-xs text-muted">
+        Tap a pin to see its details. A numbered circle means several points are
+        close together, so tap it to zoom in.
+      </p>
     </div>
   );
 }
@@ -791,310 +549,16 @@ function RequestCard({
   );
 }
 
-function toForm(s) {
-  return {
-    name: s.name ?? "",
-    address: s.address ?? "",
-    latitude: String(s.coordinates?.latitude ?? ""),
-    longitude: String(s.coordinates?.longitude ?? ""),
-    website: s.website ?? "",
-    terminalId: s.terminalId ?? "",
-    totalSlots: String(s.totalSlots ?? ""),
-  };
-}
-
-function StationRow({ station, editing, onStartEdit, onStopEdit, onDelete }) {
-  const [form, setForm] = useState(() => toForm(station));
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const [coordCheck, setCoordCheck] = useState(null);
-  const ref = useRef(null);
-
-  const update = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
-
-  // Whenever this row enters edit mode (from its Edit button or from the
-  // map), start from the station's current values and bring it into view.
-  useEffect(() => {
-    if (!editing) return;
-    setForm(toForm(station));
-    setError("");
-    setCoordCheck(null);
-    ref.current?.scrollIntoView({ block: "center", behavior: "smooth" });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editing]);
-
-  async function save() {
-    setCoordCheck(null);
-    if (!form.name.trim()) {
-      setError("Venue name can't be empty.");
-      return;
-    }
-    const check = checkCoords(form.latitude, form.longitude);
-    if (check.status === "error") {
-      setError("");
-      setCoordCheck(check);
-      return;
-    }
-    if (check.status === "warn" && !confirm(`${check.message}\n\nSave anyway?`)) {
-      return;
-    }
-
-    // Only write the fields that actually changed. An edit to the name or
-    // hours must never re-send the coordinates — otherwise a stale form
-    // could silently undo a move made elsewhere (last-writer-wins).
-    const patch = {};
-    const name = form.name.trim();
-    if (name !== (station.name ?? "")) patch.name = name;
-    if (form.address !== (station.address ?? "")) patch.address = form.address;
-    const website = normalizeWebsite(form.website);
-    if (website !== (station.website ?? "")) patch.website = website || null;
-    if (form.terminalId !== (station.terminalId ?? "")) patch.terminal_id = form.terminalId;
-    const slots = Number(form.totalSlots) || 0;
-    if (slots !== (station.totalSlots ?? 0)) patch.total_slots = slots;
-
-    const cur = station.coordinates;
-    const coordsChanged =
-      !cur || cur.latitude !== check.lat || cur.longitude !== check.lng;
-    if (coordsChanged) {
-      const moved = cur
-        ? distanceMeters(cur, { latitude: check.lat, longitude: check.lng })
-        : 0;
-      if (
-        moved > BIG_MOVE_M &&
-        !confirm(
-          `This moves "${name}" about ${formatDistance(moved)} from where it is now. Save the new location?`,
-        )
-      ) {
-        return;
-      }
-      patch.latitude = check.lat;
-      patch.longitude = check.lng;
-    }
-
-    if (Object.keys(patch).length === 0) {
-      onStopEdit();
-      return;
-    }
-    if (!isSupabaseConfigured) {
-      setError("Connect Supabase to save changes.");
-      return;
-    }
-    setSaving(true);
-    setError("");
-    const { error: err } = await supabase
-      .from("stations")
-      .update(patch)
-      .eq("id", station.id);
-    setSaving(false);
-    if (err) {
-      setError(err.message);
-      return;
-    }
-    onStopEdit();
-  }
-
-  if (editing) {
-    return (
-      <li ref={ref} className="space-y-2.5 rounded-2xl bg-surface p-4 shadow-[var(--shadow-card)] ring-2 ring-brand-green/40">
-        <Field label="Venue name" value={form.name} onChange={update("name")} />
-        <Field label="Address" value={form.address} onChange={update("address")} />
-        <CoordFields
-          form={form}
-          setForm={setForm}
-          check={coordCheck}
-          onClearCheck={() => setCoordCheck(null)}
-        />
-        <LocateButton
-          confirmReplace={station.name}
-          onLocate={(lat, lng) =>
-            setForm((f) => ({
-              ...f,
-              latitude: lat.toFixed(6),
-              longitude: lng.toFixed(6),
-            }))
-          }
-        />
-        <Field label="Venue website" value={form.website} onChange={update("website")} placeholder="venue.com" inputMode="url" />
-        <Field label="Terminal / hardware ID" value={form.terminalId} onChange={update("terminalId")} />
-        <Field label="Battery Capacity" value={form.totalSlots} onChange={update("totalSlots")} inputMode="numeric" />
-        {error && <p className="text-xs font-medium text-critical">{error}</p>}
-        <div className="flex gap-2">
-          <button
-            onClick={save}
-            disabled={saving}
-            className="flex-1 rounded-xl bg-brand-green py-2.5 text-sm font-semibold text-ground disabled:opacity-60"
-          >
-            {saving ? "Saving…" : "Save"}
-          </button>
-          <button
-            onClick={onStopEdit}
-            className="rounded-xl bg-raised px-4 py-2.5 text-sm font-semibold text-muted"
-          >
-            Cancel
-          </button>
-        </div>
-      </li>
-    );
-  }
-
+function StationRow({ station }) {
   return (
-    <li ref={ref} className="flex items-center justify-between rounded-2xl bg-surface p-4 shadow-[var(--shadow-card)]">
-      <div className="min-w-0">
-        <p className="truncate font-semibold text-ink">{station.name}</p>
-        <p className="text-xs text-muted">
-          Battery capacity {station.totalSlots ?? 0} · {station.terminalId}
+    <li className="rounded-2xl bg-surface p-4 shadow-[var(--shadow-card)]">
+      <p className="truncate font-semibold text-ink">{station.name}</p>
+      <p className="mt-0.5 text-xs text-muted">{station.address}</p>
+      {station.totalSlots > 0 && (
+        <p className="mt-0.5 text-xs text-muted">
+          Battery capacity {station.totalSlots}
         </p>
-      </div>
-      <div className="flex shrink-0 items-center gap-1">
-        <button
-          onClick={onStartEdit}
-          className="rounded-lg px-3 py-1.5 text-xs font-semibold text-ink hover:bg-raised"
-        >
-          Edit
-        </button>
-        <button
-          onClick={() => onDelete(station.id)}
-          className="rounded-lg px-3 py-1.5 text-xs font-semibold text-critical hover:bg-critical/10"
-        >
-          Delete
-        </button>
-      </div>
+      )}
     </li>
-  );
-}
-
-// Latitude / longitude inputs plus the validation message and one-tap fix
-// ("Use -81.3792", "Swap them") produced by checkCoords().
-function CoordFields({ form, setForm, check, onClearCheck }) {
-  const update = (k) => (e) => {
-    onClearCheck();
-    setForm((f) => ({ ...f, [k]: e.target.value }));
-  };
-  return (
-    <div>
-      <div className="grid grid-cols-2 gap-2.5">
-        <Field
-          label="Latitude"
-          value={form.latitude}
-          onChange={update("latitude")}
-          inputMode="decimal"
-          placeholder="28.5422"
-          invalid={check?.status === "error"}
-        />
-        <Field
-          label="Longitude"
-          value={form.longitude}
-          onChange={update("longitude")}
-          inputMode="decimal"
-          placeholder="-81.3792"
-          invalid={check?.status === "error"}
-        />
-      </div>
-      {check?.status === "error" && (
-        <div className="mt-1.5 rounded-xl bg-critical/10 px-3 py-2 text-xs text-critical">
-          <p>{check.message}</p>
-          {check.fix && (
-            <button
-              type="button"
-              onClick={() => {
-                onClearCheck();
-                setForm((f) => ({
-                  ...f,
-                  latitude: String(check.fix.lat),
-                  longitude: String(check.fix.lng),
-                }));
-              }}
-              className="mt-1.5 rounded-lg bg-red-600 px-3 py-1.5 font-semibold text-white"
-            >
-              {check.fix.label}
-            </button>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function LocateButton({ onLocate, confirmReplace }) {
-  const [status, setStatus] = useState("idle"); // idle | locating | error
-  const [accuracy, setAccuracy] = useState(null);
-
-  function locate() {
-    if (!("geolocation" in navigator)) {
-      setStatus("error");
-      return;
-    }
-    setStatus("locating");
-    setAccuracy(null);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const { latitude, longitude, accuracy: acc } = pos.coords;
-        setStatus("idle");
-        setAccuracy(acc);
-        if (confirmReplace) {
-          const ok = confirm(
-            `Replace the location of "${confirmReplace}" with where this device is right now (accurate to about ${Math.round(acc)} m)?`,
-          );
-          if (!ok) return;
-        }
-        onLocate(latitude, longitude);
-      },
-      () => setStatus("error"),
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
-    );
-  }
-
-  const poor = accuracy != null && accuracy > POOR_ACCURACY_M;
-
-  return (
-    <div>
-      <button
-        type="button"
-        onClick={locate}
-        disabled={status === "locating"}
-        className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 py-2 text-xs font-semibold text-ink transition active:scale-[0.99] disabled:opacity-60"
-      >
-        <PinIcon />
-        {status === "locating" ? "Getting location…" : "Use my current location"}
-      </button>
-      {status === "error" && (
-        <p className="mt-1 text-[11px] text-critical">
-          Couldn't get location — allow location access, or enter it manually.
-        </p>
-      )}
-      {accuracy != null && status !== "error" && (
-        <p className={`mt-1 text-[11px] ${poor ? "text-warning" : "text-muted"}`}>
-          Accurate to about {Math.round(accuracy)} m.
-          {poor &&
-            " That's a building or more — stand near a window or outside and try again, or place it with the Map tab."}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function PinIcon() {
-  return (
-    <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 21s-6-5.686-6-10a6 6 0 0 1 12 0c0 4.314-6 10-6 10z" />
-      <circle cx="12" cy="11" r="2" />
-    </svg>
-  );
-}
-
-function Field({ label, value, onChange, invalid = false, ...rest }) {
-  return (
-    <label className="block">
-      <span className="mb-1 block text-xs font-medium text-muted">{label}</span>
-      <input
-        value={value}
-        onChange={onChange}
-        autoComplete="off"
-        className={`w-full rounded-xl border px-3 py-2.5 text-sm outline-none focus:border-brand-green ${
-          invalid ? "border-critical bg-critical/5" : "border-line"
-        }`}
-        {...rest}
-      />
-    </label>
   );
 }

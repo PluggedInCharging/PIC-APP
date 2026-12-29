@@ -12,17 +12,9 @@ export const APP_CONFIG = {
   defaultCenter: { latitude: 28.5665, longitude: -81.7375 },
   defaultZoom: 12,
 
-  // Where P.I.C. Points are expected to be. The admin forms and the map
-  // "Move" tool refuse coordinates with the wrong sign / swapped fields
-  // (see src/lib/geo.js) and warn about anything outside this box.
-  // Widen it if the business expands beyond Florida.
-  serviceArea: {
-    label: "Florida",
-    minLat: 24.3,
-    maxLat: 31.2,
-    minLng: -87.8,
-    maxLng: -79.8,
-  },
+  // The one station list, published by the admin console through the
+  // website (see src/lib/places.js). Stations are changed there, not here.
+  stationsUrl: "https://pluggedincharging.net/api/stations",
 
   // ---- Map tiles ----------------------------------------------------
   // Currently on free OpenStreetMap tiles (no key). Fine for launch /

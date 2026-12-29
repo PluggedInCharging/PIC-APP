@@ -36,21 +36,23 @@ export default function StationSheet({ station, onClose }) {
             </button>
           </div>
 
-          {/* Station size */}
-          <div className="mb-4 flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-card)]">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-green/15">
-              <BatteryBoltIcon className="h-6 w-6 text-brand-green" />
+          {/* Station size, when it is known */}
+          {capacity > 0 && (
+            <div className="mb-4 flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-card)]">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-green/15">
+                <BatteryBoltIcon className="h-6 w-6 text-brand-green" />
+              </div>
+              <div>
+                <p className="text-xs font-medium text-muted">Battery Capacity</p>
+                <p className="text-2xl font-bold leading-tight text-ink">
+                  {capacity}{" "}
+                  <span className="text-base font-semibold text-muted">
+                    {capacity === 1 ? "battery" : "batteries"}
+                  </span>
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-xs font-medium text-muted">Battery Capacity</p>
-              <p className="text-2xl font-bold leading-tight text-ink">
-                {capacity}{" "}
-                <span className="text-base font-semibold text-muted">
-                  {capacity === 1 ? "battery" : "batteries"}
-                </span>
-              </p>
-            </div>
-          </div>
+          )}
 
           {/* Venue website (hours live there, so they never go stale here) */}
           {safeWebsite(station.website) && (

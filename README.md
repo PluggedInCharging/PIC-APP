@@ -7,7 +7,8 @@ A mobile-first **PWA station locator** for Plugged In Charging's power-bank rent
 - **Vite + React** (PWA via `vite-plugin-pwa`)
 - **Tailwind CSS v4** (brand theme in `src/index.css`)
 - **Leaflet + react-leaflet** with OpenStreetMap tiles (tile provider is one config line — `src/config.js`)
-- **Supabase** (Postgres + Row Level Security) for stations & support tickets
+- **The station list** comes from the Plugged In admin console, through the website (`APP_CONFIG.stationsUrl`)
+- **Supabase** (Postgres + Row Level Security) for admin sign-in, station requests and support tickets
 - **GitHub Pages** hosting via GitHub Actions
 
 The app runs on **mock data** until Supabase is configured, so you can develop with zero backend setup.
@@ -44,8 +45,8 @@ The Supabase anon key is safe to expose in the client — data is protected by R
 ## Map behaviour
 
 - Pins that would overlap at the current zoom merge into a green count badge. Tapping it zooms in until they separate; pins in the same building fan out instead.
-- Admin **Map** tab: tap a pin for **Edit** (opens its form on the Points tab) or **Move** (drag the amber pin or tap the map, then Save / Cancel).
-- Coordinates typed into the admin forms are checked by `src/lib/geo.js` against `APP_CONFIG.serviceArea`; a missing minus sign or swapped fields gets a one-tap fix.
+- Stations are added, moved and removed in the admin console (Public map and Venues), never in this app. `src/lib/places.js` reads the list every minute while the app is open, keeps the last good copy on the device, and falls back to the old Supabase `stations` table only when it has neither.
+- Admin **Points** and **Map** tabs show that list. They don't change it.
 
 ## Deployment (GitHub Pages)
 
@@ -63,8 +64,8 @@ The site serves at `https://<owner>.github.io/PIC-APP/`. The base path is set in
 ```
 src/
   components/   Header, BottomNav, MapView, StationSheet, ContactModal
-  hooks/        useStations (Supabase + realtime), useGeolocation
-  lib/          availability (status colors), navigation (maps deep links)
+  hooks/        useStations (the shared station list), useGeolocation
+  lib/          places (station list), availability (status colors), navigation (maps deep links)
   pages/        MapPage, admin/AdminPage
   supabase/     client + row<->object mappers
   data/         mockStations (dev fallback)

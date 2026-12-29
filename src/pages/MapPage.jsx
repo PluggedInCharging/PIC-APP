@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "../components/Header";
 import BottomNav from "../components/BottomNav";
@@ -26,6 +26,11 @@ export default function MapPage() {
 
   const navigate = useNavigate();
   const [selected, setSelected] = useState(null);
+
+  // A station that was changed or taken away while its sheet is open.
+  useEffect(() => {
+    setSelected((cur) => cur && (stations.find((s) => s.id === cur.id) ?? null));
+  }, [stations]);
   const [contactOpen, setContactOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);

@@ -4,14 +4,26 @@ import {
   isSupabaseConfigured,
   rowToStation,
 } from "../supabase/client";
+import { APP_CONFIG } from "../config";
+import { watchPlaces } from "../lib/places";
 import { MOCK_STATIONS } from "../data/mockStations";
 
+const REFRESH_MS = 60 * 1000;
+
+async function oldTable() {
+  const { data, error } = await supabase.from("stations").select("*").order("name");
+  if (error) throw error;
+  return data.map(rowToStation);
+}
+
 /**
- * Returns live station data.
+ * Returns the stations on the map.
  *
- * - When Supabase is configured, loads the `stations` table and subscribes
- *   to Postgres changes so battery/slot counts update in real time.
- * - Otherwise falls back to mock data so the app is fully usable in dev.
+ * - Live: the shared list the admin console publishes (see lib/places.js).
+ *   It's read again every minute while the app is on screen, and at once
+ *   when the app comes back to the front or online.
+ * - Without Supabase settings (demo mode): mock data, so the app is fully
+ *   usable in dev.
  */
 export function useStations() {
   const [stations, setStations] = useState(
@@ -23,44 +35,43 @@ export function useStations() {
   useEffect(() => {
     if (!isSupabaseConfigured) return;
 
-    let active = true;
-
-    async function load() {
-      let data, err;
-      try {
-        ({ data, error: err } = await supabase
-          .from("stations")
-          .select("*")
-          .order("name"));
-      } catch (e) {
-        err = e;
-      }
-      if (!active) return;
-      if (err) {
-        console.error("[PIC] Failed to load stations:", err);
-        setError(err);
-      } else {
-        setStations(data.map(rowToStation));
-      }
-      setLoading(false);
+    let storage = null;
+    try {
+      storage = window.localStorage;
+    } catch {
+      // storage blocked: work without a saved copy
     }
 
-    load();
+    const feed = watchPlaces({
+      url: APP_CONFIG.stationsUrl,
+      storage,
+      old: oldTable,
+      onList: (list) => {
+        setStations(list);
+        setError(null);
+        setLoading(false);
+      },
+      onError: (err) => {
+        console.error("[PIC] Failed to load stations:", err);
+        setError(err);
+        setLoading(false);
+      },
+    });
 
-    // Realtime: any insert/update/delete on stations refetches the set
-    // (small table — simplest correct approach).
-    const channel = supabase
-      .channel("stations-changes")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "stations" },
-        () => load(),
-      )
-      .subscribe();
+    const wake = () => {
+      if (document.visibilityState === "visible") feed.refresh();
+    };
+    const timer = setInterval(wake, REFRESH_MS);
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("focus", wake);
+    window.addEventListener("online", wake);
 
     return () => {
-      active = false;
-      supabase.removeChannel(channel);
+      feed.stop();
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", wake);
+      window.removeEventListener("focus", wake);
+      window.removeEventListener("online", wake);
     };
   }, []);
 

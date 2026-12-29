@@ -33,7 +33,7 @@ if (!isSupabaseConfigured && import.meta.env.DEV) {
   );
 }
 
-// ---- Row <-> app-object mapping ----------------------------------
+// ---- Row -> app-object mapping -------------------------------------
 // Postgres columns are snake_case; the UI uses camelCase + a nested
 // coordinates object (same shape as the mock data), so the rest of the
 // app is agnostic to the data source.
@@ -55,35 +55,4 @@ export function rowToStation(row) {
     // before that, last_updated is the best stand-in.
     createdAt: row.created_at ?? row.last_updated,
   };
-}
-
-export function stationToRow(s) {
-  return {
-    name: s.name,
-    address: s.address,
-    latitude: Number(s.latitude),
-    longitude: Number(s.longitude),
-    website: normalizeWebsite(s.website) || null,
-    terminal_id: s.terminalId,
-    total_slots: Number(s.totalSlots) || 0,
-    available_batteries: Number(s.availableBatteries) || 0,
-    empty_slots: Number(s.emptySlots) || 0,
-  };
-}
-
-// Venue websites: accept "venue.com" from the admin form and store a full
-// https:// address. Anything that isn't a plain http(s) web address is
-// dropped, so a station card can never link to something unsafe.
-export function normalizeWebsite(value) {
-  let v = (value ?? "").trim();
-  if (!v) return "";
-  if (!/^https?:\/\//i.test(v)) v = `https://${v}`;
-  try {
-    const u = new URL(v);
-    if (u.protocol !== "https:" && u.protocol !== "http:") return "";
-    if (!u.hostname.includes(".")) return "";
-    return u.href;
-  } catch {
-    return "";
-  }
 }
